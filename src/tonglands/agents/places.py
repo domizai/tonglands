@@ -29,14 +29,16 @@ def _same(world, p: dict, x: int, y: int, kind) -> bool:
     return steps(*wrap_delta(world, p["x"], p["y"], x, y)) <= (0 if "shelter" in (kind, p["kind"]) else SAME_PLACE)
 
 
-def seen_places(world, agent) -> list[dict]:
-    """The agent's places for its perception, nearest first."""
+def seen_places(world, agent, land=None) -> list[dict]:
+    """The agent's places for its perception, nearest first. `land`: what lies around it (ways.py), to tell the way to those that are no
+    further than it sees by day. What lies between it and the others, it can't know from here."""
     out = []
     for p in sorted(agent.places, key=lambda p: _dist(world, agent, p)):
         out.append({
             "name": p["name"],
             "dir": compass(*wrap_delta(world, agent.x, agent.y, p["x"], p["y"])),
             "dist": _dist(world, agent, p),
+            **({"way": way} if land and (way := land.words(p["x"], p["y"])) else {}),
             **({"told_by": p["from"]} if p["from"] else {}),
             **({"held_when_you_left": p["held"]} if p.get("held") and _dist(world, agent, p) > 2 else {}),
         })

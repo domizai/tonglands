@@ -155,14 +155,20 @@ class Land:
         return out
 
 
-def mark(world, agent, seen: list[dict], targets: dict) -> None:
+def look(world, agent) -> Land | None:
+    """The land around somebody who is on foot, if there is anything in it that one can't walk through."""
+    if agent.boat or agent.swims or deep(world, agent.x, agent.y):
+        return None
+    land = Land(world, agent)
+    return None if land.open else land
+
+
+def mark(land: Land | None, seen: list[dict], targets: dict) -> None:
     """Writes the way beside each thing it sees, where it isn't simply as far as it looks."""
-    if agent.boat or agent.swims or deep(world, agent.x, agent.y) or (land := Land(world, agent)).open:
-        return
-    for s in seen:
+    for s in seen if land else ():
         if ITSELF.fullmatch(s["id"]) or (t := targets.get(s["id"])) is None:
             continue
-        x, y = (world.agents[t[1]].x, world.agents[t[1]].y) if t[0] == "agent" else (t[1], t[2])
+        x, y = (land.world.agents[t[1]].x, land.world.agents[t[1]].y) if t[0] == "agent" else (t[1], t[2])
         if way := land.words(x, y):
             s["way"] = way
 

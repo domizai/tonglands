@@ -117,6 +117,18 @@ def test_closer_to_it_another_way_may_come_into_sight():
     assert a.carrying and a.x > 56
 
 
+def test_the_way_to_a_place_it_knows_is_told_as_far_as_it_sees_by_day():
+    a = here()
+    place = lambda name, x: {"name": name, "x": x, "y": 64, "tick": 0, "kind": "", "from": None, "visited": 0}
+    a.places = [place("my shelter", 60), place("my field", 48), place("my far field", 90)]
+    w, e = lake(a, end=76)
+    w.time_of_day = 0.0  # in the dark it sees none of them, but it knows the land
+    places = {p["name"]: p.get("way") for p in perceive(w, a)[0]["your_places"]}
+    assert places["my shelter"].startswith("on foot ") and places["my field"] is None and places["my far field"] is None
+    steps = int(places["my shelter"].split()[2])
+    assert len(goes(w, e, a, "move_to", "my shelter")) - 1 == steps and (a.x, a.y) == (60, 64)
+
+
 def test_whoever_starves_is_told_it_where_the_meat_is_named():
     a = here(energy=700, last_tokens=2000)
     w, _ = island(a, **{"agents.energy_per_token": 0.05})

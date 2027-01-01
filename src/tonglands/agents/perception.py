@@ -611,7 +611,8 @@ def perceive(world, agent) -> tuple[dict, dict]:
             **({"history": past} if (past := history(agent, other.id)) else {}),
         })
 
-    ways.mark(world, agent, seen, targets)
+    land = ways.look(world, agent)
+    ways.mark(land, seen, targets)
 
     # The body's situation, stated plainly. No hints at what it is too young for.
     young = not_yet(world, agent)
@@ -678,7 +679,7 @@ def perceive(world, agent) -> tuple[dict, dict]:
             targets["l1"] = ("cell", *hollow)
             way = wrap_delta(world, agent.x, agent.y, *hollow)
             seen.append({"id": "l1", "kind": "hollow in the land", "dir": compass(*way), "dist": steps(*way), "soil": soil_at(world, *hollow)})
-            ways.mark(world, agent, seen[-1:], targets)
+            ways.mark(land, seen[-1:], targets)
     for other in world.agents.values():  # trades still open: they need an answer
         offer = other.trades.get(agent.id)
         if offer and "trade" not in young and other.alive and other.id in targets and world.tick - offer["tick"] <= world.cfg["life"]["offer_ticks"]:
@@ -739,7 +740,7 @@ def perceive(world, agent) -> tuple[dict, dict]:
         **({"far_away": far} if far else {}),
         "heard": list(agent.heard),
         **({"calls_from_afar": afar} if (afar := calls.from_afar(world, agent, {s["id"] for s in seen})) else {}),
-        **({"your_places": seen_places(world, agent)} if agent.places else {}),
+        **({"your_places": seen_places(world, agent, land)} if agent.places else {}),
         **({"notebook": notes} if notes else {}),
         **({"you_read": list(agent.reading)} if agent.reading else {}),
         "recent": condense(agent.results, everybody(world)),
