@@ -5,6 +5,7 @@ import { createSignal, For, Show } from "solid-js";
 import { type Connection, type Connections, type Provider, PROVIDERS } from "../net/keyring";
 import type { Status } from "../net/link";
 import { Confirm } from "./Confirm";
+import { draft } from "./draft";
 import { Trash } from "./Icons";
 import { hint } from "./shortcuts";
 import { dollars } from "./state";
@@ -109,6 +110,14 @@ function One(props: { provider: Provider; now: Connection; /** There is no other
 function Spending(props: { minds: Status["minds"]; limit: (usd: number) => void; anew: () => void }) {
   const spent = () => props.minds?.usd ?? 0;
   const limit = () => props.minds?.limit ?? 0;
+  const { text, setText } = draft(() => String(limit()));
+  const enter = (typed: string) => {
+    const v = readNumber(typed);
+    if (v === null || v < 0) return setText(String(limit()));
+    const usd = Math.min(50, v);
+    setText(String(usd));
+    props.limit(usd);
+  };
   return (
     <div class="spending">
       <h3>Spending</h3>
@@ -118,7 +127,7 @@ function Spending(props: { minds: Status["minds"]; limit: (usd: number) => void;
       </div>
       <label>
         <span>Stop thinking at ($)</span>
-        <input type="text" inputmode="decimal" value={String(limit())} onChange={(e) => { const v = readNumber(e.currentTarget.value); if (v !== null && v >= 0) props.limit(Math.min(50, v)); e.currentTarget.value = String(v !== null && v >= 0 ? Math.min(50, v) : limit()); }} />
+        <input type="text" inputmode="decimal" value={text()} onInput={(e) => setText(e.currentTarget.value)} onChange={(e) => enter(e.currentTarget.value)} />
       </label>
       <Show when={spent() >= limit()}><p class="note" role="status">The limit is reached, so they have stopped thinking.</p></Show>
     </div>

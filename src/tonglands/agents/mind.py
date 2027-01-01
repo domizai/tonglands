@@ -251,9 +251,6 @@ class AgentRuntime:
                 task = asyncio.create_task(self.judge(world, agent, case))
                 self._tasks.add(task)
                 task.add_done_callback(self._tasks.discard)
-        self.status["models"], self.status["usd"] = self.report(world), round(self.spent, 4)
-        self.status["dealt"] = {k: self.dealt[k] for k in ("said", "tick")} if self.dealt and self.dealt["of"] is world else None
-        self.status["limit"], self.status["world_from"] = world.cfg.get("minds", {}).get("spend_limit"), world.minds_from
         if ac["enabled"] and self.engine.running and not getattr(self.engine, "hold", False) and self._is_settled(world):
             for agent in [a for a in world.agents.values() if not a.human and self._why_not(world, a) is None]:
                 if agent.alive and agent.writing_at_sleep and not agent.thinking:
@@ -271,7 +268,17 @@ class AgentRuntime:
                 task = asyncio.create_task(self.think(world, agent, talks))
                 self._tasks.add(task)
                 task.add_done_callback(self._tasks.discard)
+        self.told()
+
+    def told(self) -> dict:
+        """The status as it is right now. A page gets it at once after it has changed something, and while the world is paused nothing
+        newer would follow."""
+        world = self.engine.world
+        self.status["models"], self.status["usd"] = self.report(world), round(self.spent, 4)
+        self.status["dealt"] = {k: self.dealt[k] for k in ("said", "tick")} if self.dealt and self.dealt["of"] is world else None
+        self.status["limit"], self.status["world_from"] = world.cfg.get("minds", {}).get("spend_limit"), world.minds_from
         self.status["thinking"] = sum(1 for a in world.agents.values() if a.thinking)
+        return self.status
 
     def _is_settled(self, world) -> bool:
         """Whether they may think. Before the first thoughts in a world it is found out which local models run, if there are others that could

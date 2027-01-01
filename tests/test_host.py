@@ -105,6 +105,18 @@ def test_every_page_is_told_and_looks_where_it_wants(folder):
     play(talk)
 
 
+def test_what_a_page_sets_is_told_at_once_while_the_world_is_paused(folder):
+    """The next frame may be the last one for long, and with an older limit in it the page would show that."""
+    async def talk(host, page):
+        await page.until(lambda: page.frames)
+        for usd in (5, 7):
+            await handle(host, page, {"type": "set_param", "section": "minds", "key": "spend_limit", "value": usd})
+            # Nothing else has had its turn since: this is what a frame sent right now would say.
+            assert host.engine.status()["minds"]["limit"] == usd and not host.engine.running
+
+    play(talk)
+
+
 def test_neither_the_world_nor_its_pages_need_a_server():
     """What a browser doesn't have must not even be asked for."""
     code = "import sys, tonglands.host; print([m for m in ('aiohttp', 'truststore', 'ssl', 'tonglands.server', 'anthropic') if m in sys.modules])"

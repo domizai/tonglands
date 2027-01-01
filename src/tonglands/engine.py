@@ -119,7 +119,7 @@ class Engine:
             "deer": sum(d.alive for d in self.world.deer.values()),
             "monster": any(m.alive for m in self.world.monsters.values()),
             "monsters": sum(m.alive for m in self.world.monsters.values()),
-            "minds": self.runtime.status if self.runtime else None,
+            "minds": self.runtime.told() if self.runtime else None,
             "chronicle": self.chronicler.status() if self.chronicler else None,
             "running": self.running,
             "ended": self.ended(),
