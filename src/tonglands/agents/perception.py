@@ -23,7 +23,7 @@ from ..systems.shelters import protection
 from ..systems.structures import BRIDGE, NAMES, kind_at
 from .body import WEARS, appetite, ability, cold_drain, compass, felt_temperature, figure, fills, in_days, looks, maturity, not_ready_because, not_yet, signs_of_death, steps, water_at, wrap_delta
 from ..systems.seasons import ICE_CARRIES, gives_way, ice_opens, on_ice, season, snow_share, snows, thin, too_thick, until_winter
-from . import ablaze, boats, calls, goals, pots, swimming, tiredness
+from . import ablaze, boats, calls, goals, pots, swimming, tiredness, ways
 from .axes import pieces
 from .character import feelings, in_words
 from .condense import condense
@@ -290,7 +290,12 @@ CARRION = 10  # steps
 def _carcasses(seen: list[dict]) -> list[str]:
     """To one who starves: the nearest dead animal with meat on it, if it isn't within reach. In the list it is one thing among many."""
     near = min((s for s in seen if s.get("meat", 0) >= 0.3 and 1 < s["dist"] <= CARRION), key=lambda s: s["dist"], default=None)
-    return [f"{near['id']}, {near['dist']} steps away, is a {near['kind']} with {near['meat']} meat on it"] if near else []
+    return [f"{near['id']}, {near['dist']} steps away, is a {near['kind']} with {near['meat']} meat on it{_way(near)}"] if near else []
+
+
+def _way(s: dict) -> str:
+    """Behind what is said of something it sees: the way there, if it isn't simply as far as it looks."""
+    return f"; {s['way']}" if "way" in s else ""
 
 
 def _food_at_hand(world, agent, seen: list[dict], targets: dict, starving: bool) -> str:
@@ -606,6 +611,8 @@ def perceive(world, agent) -> tuple[dict, dict]:
             **({"history": past} if (past := history(agent, other.id)) else {}),
         })
 
+    ways.mark(world, agent, seen, targets)
+
     # The body's situation, stated plainly. No hints at what it is too young for.
     young = not_yet(world, agent)
     situation = _hunger(world, agent)
@@ -671,6 +678,7 @@ def perceive(world, agent) -> tuple[dict, dict]:
             targets["l1"] = ("cell", *hollow)
             way = wrap_delta(world, agent.x, agent.y, *hollow)
             seen.append({"id": "l1", "kind": "hollow in the land", "dir": compass(*way), "dist": steps(*way), "soil": soil_at(world, *hollow)})
+            ways.mark(world, agent, seen[-1:], targets)
     for other in world.agents.values():  # trades still open: they need an answer
         offer = other.trades.get(agent.id)
         if offer and "trade" not in young and other.alive and other.id in targets and world.tick - offer["tick"] <= world.cfg["life"]["offer_ticks"]:
@@ -685,7 +693,7 @@ def perceive(world, agent) -> tuple[dict, dict]:
     if alive and ac["deer_fact"] and "attack" not in young:  # small models know berries are food; what a deer is worth they overlook
         most = max(meat(world, d[2]) for d in alive)
         near = alive[0]
-        situation.append(f"a Mellow is {near[0]} steps away ({near[2].id}); killed, one gives meat for up to {meals(world.cfg, most)}")
+        situation.append(f"a Mellow is {near[0]} steps away ({near[2].id}); killed, one gives meat for up to {meals(world.cfg, most)}{_way(next(s for s in seen if s['id'] == near[2].id))}")
     # Only to those who could make one now: others took it as a reason not to hunt at all.
     if not agent.axe and within(world, agent, "metal") >= world.cfg["axe"]["metal"] and "build" not in young and "metal and axes" in known(world.cfg, agent):
         situation.append(f"you have metal enough for an axe; it also takes {world.cfg['axe']['wood']} wood (you have {within(world, agent, 'wood')})")

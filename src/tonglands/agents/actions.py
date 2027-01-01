@@ -30,7 +30,7 @@ from .materials import within
 from .names import everybody
 from .notes import may_write_at_sleep, read, write
 from .places import find_place, made_place, name_place, tell_places
-from . import ablaze, axes, belongings, boats, bows, calls, character, goals, hearts, knowledge, labels, materials, models, outcomes, pickaxes, pots, relations, search, spears, stores, swimming, tiredness
+from . import ablaze, axes, belongings, boats, bows, calls, character, goals, hearts, knowledge, labels, materials, models, outcomes, pickaxes, pots, relations, search, spears, stores, swimming, tiredness, ways
 from .perception import FOOD_NAMES, FROM_PLANTS, SEED_NAMES, in_sight, shelter_state, soil_words
 from .sight import by_day, now as sight_now, sees
 from .skills import attack_chance, care, dig_length, fish_chance, hunt_chance, per_wood, portion, practise, seeds_at_once, skill, sprout_chance
@@ -786,6 +786,8 @@ def _meat_within_reach(world, engine, agent, deer, action: str) -> bool:
         result(world, agent, f"{action} {deer.id}: it is alive; only a dead animal is meat")
     elif steps(*wrap_delta(world, agent.x, agent.y, deer.x, deer.y)) > 1:
         _walk_to_animal_then(world, agent, deer, {"action": action, "target": deer.id, "thought": ""})
+    elif deer.food < 0.05:  # somebody was quicker
+        result(world, agent, f"{action} {deer.id}: {_meat_left(deer)}")
     else:
         return True
     return False
@@ -2243,7 +2245,7 @@ def _step(world, engine, agent) -> None:
                 continue
             agent.plan = None
             agent.move_acc = 0.0
-            return result(world, agent, f"move_to {plan['label']}: the way is blocked by {why}" + (swimming.would_take(world, agent, tx, ty, plan["near"]) if why == "deep water" else ""))
+            return result(world, agent, f"move_to {plan['label']}: the way is blocked by {why}" + (swimming.would_take(world, agent, tx, ty, plan["near"]) if why == "deep water" else "") + (f"; from here you see a way on foot, {n} steps" if (n := ways.long_way(world, agent, tx, ty)) and why.startswith(("deep water", "a ", "fire")) else ""))
         agent.x, agent.y = nxt
         if by_water:
             boats.moved(world, agent)
@@ -2289,7 +2291,6 @@ def _step(world, engine, agent) -> None:
 
 SEEN_THERE = 8  # a person sees their being walk a little later than it does: it waits for so many steps before it sets to work, 20 a second (host.py)
 LOOK_EVERY = 3  # steps between looks around on a walk into the unknown
-DETOUR = 8  # how many cells around itself an agent looks for a way past an obstacle
 
 
 def _key(world, x: int, y: int, tx: int, ty: int) -> tuple[int, int]:
@@ -2301,9 +2302,9 @@ def _key(world, x: int, y: int, tx: int, ty: int) -> tuple[int, int]:
 def _next_step(world, agent, tx: int, ty: int):
     """The next cell on the way to the target, or None if there is no way closer.
 
-    Straight towards the target while that works. When water, fire or other beings are in the
-    way, search nearby for the closest cell that can be reached and walk the whole
-    detour; every detour ends closer to the target than it began, so nobody circles.
+    Straight towards the target where nothing but other beings lies in between. Otherwise the shortest way is searched
+    as far as it sees (ways.py), and walked to its end, which is always closer to the target than where it began, so
+    nobody circles.
     """
     taken = occupied_cells(world, except_id=agent.id)
 
@@ -2319,38 +2320,22 @@ def _next_step(world, agent, tx: int, ty: int):
     here = _key(world, agent.x, agent.y, tx, ty)
     around = [((agent.x + sx) % world.w, (agent.y + sy) % world.h) for sx, sy in DIRS.values()]
     ahead = [(key, cell) for cell in around if free(*cell) and (key := _key(world, *cell, tx, ty)) < here]
-    if ahead:
+    if ahead and here[0] > ways.sees(world, agent):
+        return min(ahead)[1]  # what lies there, it will see when it is closer
+    if ahead and (plan.get("straight") == (tx, ty) or ways.straight(world, agent, tx, ty)):
+        plan["straight"] = (tx, ty)
         return min(ahead)[1]
 
-    path = _find_detour(world, agent, tx, ty, free, here)
+    plan.pop("straight", None)
+    if not agent.human and plan.pop("ends", None) == [agent.x, agent.y] and ways.long_way(world, agent, tx, ty):
+        return None  # as close as it could get, as it was told. Whether it goes the way it only sees from here, it decides itself
+    path = ways.path(world, agent, tx, ty, taken)
     if not path:
         return None
+    if here[0] <= ways.sees(world, agent) and _key(world, *path[-1], tx, ty)[0] > 1:
+        plan["ends"] = list(path[-1])
     plan["detour"], plan["detour_to"] = path[1:], (tx, ty)
     return path[0]
-
-
-def _find_detour(world, agent, tx: int, ty: int, free, here) -> list:
-    """Breadth-first search nearby: the shortest path to the reachable cell closest to the target."""
-    start = (agent.x, agent.y)
-    came_from = {start: None}
-    queue = deque([start])
-    best, best_key = None, here
-    while queue:
-        x, y = queue.popleft()
-        for sx, sy in DIRS.values():
-            cell = ((x + sx) % world.w, (y + sy) % world.h)
-            if cell in came_from or steps(*wrap_delta(world, *start, *cell)) > DETOUR or not free(*cell):
-                continue
-            came_from[cell] = (x, y)
-            queue.append(cell)
-            key = _key(world, *cell, tx, ty)
-            if key < best_key:
-                best, best_key = cell, key
-    path = []
-    while best is not None and best != start:
-        path.append(best)
-        best = came_from[best]
-    return path[::-1]
 
 
 def _blocked_by(world, agent, tx: int, ty: int) -> str:
@@ -2360,8 +2345,8 @@ def _blocked_by(world, agent, tx: int, ty: int) -> str:
     ahead = [((agent.x + sx) % world.w, (agent.y + sy) % world.h) for sx, sy in DIRS.values()]
     # A boat only where one could walk otherwise.
     beings = [taken[c] for c in ahead if c in taken and _key(world, *c, tx, ty) < here and (taken[c] not in world.boats or not swimming.deep(world, *c))]
-    if beings:
-        return " and ".join(beings)
+    if beings:  # without them, would it get there? Or do they only stand where it ends anyway?
+        return ways.in_the_way(world, agent, tx, ty) or " and ".join(beings)
     if any(kind_at(world, *c) == WALL and _key(world, *c, tx, ty) < here for c in ahead):
         return "a wall"
     if any(world.fireplace[y, x] and _key(world, x, y, tx, ty) < here for x, y in ahead):

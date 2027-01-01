@@ -187,6 +187,16 @@ def test_beside_a_dead_snarl_nobody_starves_on_crumbs_without_knowing_better():
     assert at_hand() == "food within reach: f1 (roots), snarl1 (meat of a dead Snarl)"
 
 
+@pytest.mark.parametrize("action", ["take", "eat"])
+def test_of_a_carcass_with_nothing_left_on_it_just_that_is_said(action):
+    a = being()
+    w, e = scene(a)
+    w.wolves.clear()
+    carcass(w, 51, meat=0.0)
+    do(w, e, a, action, "snarl1")
+    assert a.results[-1].endswith(f"{action} snarl1: nothing is left on it") and not a.carrying and a.energy == 700
+
+
 def test_a_carcass_further_away_is_named_to_those_who_starve():
     a = being()
     w, _ = scene(a)
