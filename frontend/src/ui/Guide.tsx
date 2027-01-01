@@ -2,6 +2,7 @@
 
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import { guide, type GuideFacts } from "./chapters";
+import { GITHUB } from "./Connect";
 import { listening } from "./keys";
 import { type Action, ACTIONS, altered, called, fixed, hint, KEYS, keysOf, resetKeys, setKey } from "./shortcuts";
 
@@ -31,6 +32,7 @@ export function Guide(props: { facts: GuideFacts; /** There is a panel for debug
           <summary>Keys</summary>
           <Keys debug={props.debug} />
         </details>
+        <p class="source">Tonglands is open source and hosted on <a href={GITHUB} target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
       </div>
     </section>
   );

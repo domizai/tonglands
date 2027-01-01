@@ -350,6 +350,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .keys span { border: 1px solid transparent; }
 /* What to do, or what came of it: the list below doesn't move. */
 .guide .said { min-height: 57px; }
+.guide .source { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--soft); }
 .keys + button { margin-top: 10px; }
 .sure { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 10px 12px; background: var(--tint); }
 .sure p { width: 100%; margin: 0 0 2px; font-size: 13px; }
