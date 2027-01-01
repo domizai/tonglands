@@ -519,7 +519,7 @@ export function hop(p: number): { up: number; tall: number; along: number } {
 }
 
 /** Two of them on neighbouring cells, 1 apart, must not touch, arms included. */
-export const SIZE = 0.68;
+export const SIZE = 0.63;
 /** The same for whoever runs because it is on fire: it never stands still in between, and rises and comes down softly. */
 export function run(p: number): { up: number; tall: number; along: number } {
   const s = Math.sin(Math.PI * p) ** 2;

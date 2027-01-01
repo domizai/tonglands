@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { Box3, type BufferGeometry, MathUtils, type Mesh, SRGBColorSpace, Vector3 } from "three";
 import { skeleton } from "./bones";
-import { MOODS, Creature, Figure, furOf, HOP, hop as one, legs, lives, stature } from "./creature";
+import { MOODS, Creature, Figure, furOf, HOP, hop as one, legs, lives, SIZE, stature } from "./creature";
 import { BEAN, DEEP, Outline, OUTLINE, type Shape } from "./shape";
 import * as palette from "./palette";
 
@@ -106,7 +106,7 @@ test("on tiny legs it stands higher, with both feet on the ground", () => {
   Object.assign(legs, { long: 0.2, thick: 0.18 });
   const on = box();
   Object.assign(legs, usual);
-  expect(on.max.y - without.max.y).toBeCloseTo(0.2 * 0.68, 1);
+  expect(on.max.y - without.max.y).toBeCloseTo(0.2 * SIZE, 1);
   expect(Math.abs(on.min.y)).toBeLessThan(0.02);
   expect(Math.max(on.max.x - on.min.x, on.max.z - on.min.z)).toBeLessThan(0.93); // neighbours still don't touch
 });
