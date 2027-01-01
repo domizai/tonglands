@@ -1,0 +1,25 @@
+# docker compose up --build, then http://localhost:8765
+name: tonglands # otherwise Docker calls it after the folder
+
+services:
+  tonglands:
+    build: .
+    image: tonglands
+    # Options such as "--seed", "7" or "--size", "64" or "--play" can be added here.
+    command: ["--llm", "${LLAMA_SERVER:-http://host.docker.internal:8090}"]
+    ports:
+      # Only this computer can reach it. Don't open it to others: whoever gets there can steer the world and use your keys.
+      - "127.0.0.1:${PORT:-8765}:8765"
+    volumes:
+      - ./config:/app/config:ro
+      # Only for worlds that are kept in a folder instead of the browser: keep_in = "folder" in config/default.toml.
+      # - ./saves:/app/saves
+    env_file:
+      - path: .env # keys for Anthropic and OpenAI, if you have any
+        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # this computer, where llama-server runs
+    tmpfs:
+      - /app/runs:mode=1777 # records of every thought: gone when it stops
+    stop_grace_period: 20s
+    init: true

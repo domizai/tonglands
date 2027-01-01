@@ -1,0 +1,15 @@
+# Only what the Dockerfile copies, and none of what belongs to you: keys, saved worlds, records, models.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!config
+!src
+!frontend
+frontend/node_modules
+frontend/dist*
+frontend/sketches
+**/__pycache__
+**/.DS_Store
+**/.env*
+config/tuned.toml

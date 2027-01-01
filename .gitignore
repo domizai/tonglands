@@ -1,0 +1,14 @@
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+runs/
+saves/
+models/
+node_modules/
+frontend/sketches/
+data/
+
+# Keys of paid models
+.env

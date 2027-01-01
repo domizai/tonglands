@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tonglands viewer</title>
+  <link rel="stylesheet" href="/viewer/style.css?v=16">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="map"></canvas>
+    <div id="hover" class="chip"></div>
+    <section id="thing" hidden>
+      <button id="thing-close" class="ghost" title="Close">×</button>
+      <div id="thing-body"></div>
+    </section>
+    <section id="talk" hidden>
+      <header>
+        <span id="talk-title"></span>
+        <button id="talk-fold" class="ghost" title="Fold">–</button>
+      </header>
+      <div id="talk-body">
+        <ol id="talk-lines"></ol>
+        <div id="talk-actions" class="row"></div>
+        <form id="talk-form" class="row">
+          <input type="text" id="talk-text" placeholder="Say something…" maxlength="240" autocomplete="off">
+          <button>Say</button>
+        </form>
+      </div>
+    </section>
+    <section id="section-panel" hidden>
+      <header>
+        <span id="section-title">Cross-section</span>
+        <button id="section-close" class="ghost" title="Close">×</button>
+      </header>
+      <canvas id="section"></canvas>
+    </section>
+  </main>
+
+  <aside id="panel">
+    <h1>Tonglands</h1>
+    <p id="connection" class="muted">connecting…</p>
+
+    <div class="group">
+      <h2>World</h2>
+      <div class="row">
+        <label class="seed">Seed <input type="number" id="seed" min="0" step="1"></label>
+        <button id="reset" title="Generate the world again from this seed">Reset</button>
+        <button id="new-world" title="Generate a world from a random seed">New</button>
+      </div>
+      <form id="save-form" class="row saves" hidden>
+        <input type="text" id="save-name" placeholder="Name of the save" maxlength="60" autocomplete="off">
+        <button id="save" title="Save everything as it is now">Save</button>
+      </form>
+      <div class="row saves" id="load-row" hidden>
+        <select id="save-list" title="Saves, latest first"></select>
+        <button id="load" title="Go on from this save">Load</button>
+      </div>
+      <p id="save-state" class="muted small" hidden></p>
+    </div>
+
+    <div class="group">
+      <h2>Time</h2>
+      <div class="row">
+        <button id="play">Play</button>
+        <button id="step" title="One tick (.)">Step</button>
+        <select id="speed" title="Speed, multiple of real time">
+          <option value="0.25">0.25×</option>
+          <option value="1" selected>1×</option>
+          <option value="5">5×</option>
+          <option value="20">20×</option>
+          <option value="100">100×</option>
+          <option value="0">max</option>
+        </select>
+      </div>
+      <dl class="stats">
+        <dt>Tick</dt><dd id="tick">–</dd>
+        <dt>Time of day</dt><dd id="clock">–</dd>
+        <dt>Actual speed</dt><dd id="actual-speed">–</dd>
+        <dt>Tick time</dt><dd id="tick-ms">–</dd>
+        <dt>Overruns</dt><dd id="overruns">–</dd>
+      </dl>
+      <p id="world-error" class="problem small" hidden></p>
+    </div>
+
+    <div class="group">
+      <h2>Beings</h2>
+      <dl class="stats">
+        <dt>Model server</dt><dd id="m-model">–</dd>
+        <dt>Thinking now</dt><dd id="m-thinking">–</dd>
+        <dt>Thoughts</dt><dd id="m-calls">–</dd>
+        <dt>Seconds per thought</dt><dd id="m-seconds">–</dd>
+      </dl>
+      <p id="m-error" class="muted small"></p>
+      <ul id="beings" class="beings"></ul>
+    </div>
+
+    <div class="group">
+      <h2>You</h2>
+      <div class="row" id="avatar-enter">
+        <input type="text" id="avatar-name" placeholder="Your name" maxlength="12" autocomplete="off">
+        <button id="avatar-go" title="Step into the world, near the middle of the map view">Enter</button>
+      </div>
+      <div class="row" id="avatar-in" hidden>
+        <button id="avatar-find" title="Centre the map on you">Find me</button>
+        <button id="avatar-leave">Leave the world</button>
+      </div>
+      <p id="avatar-problem" class="muted small"></p>
+    </div>
+
+    <div class="group">
+      <h2>Chat</h2>
+      <ol id="chat" class="chat"><li class="muted">nobody has spoken yet</li></ol>
+    </div>
+
+    <div class="group">
+      <h2>Chronicle</h2>
+      <p id="chronicle-status" class="muted small">–</p>
+      <div class="row"><button id="chronicle-now" title="Ask the chronicler for a report now">Report now</button></div>
+      <div id="chronicle"></div>
+    </div>
+
+    <div class="group" id="being-panel" hidden>
+      <h2>Being <span id="being-id"></span></h2>
+      <dl class="stats" id="being-stats"></dl>
+      <h3>Thought</h3>
+      <p id="being-thought" class="thought"></p>
+      <h3>Relationships</h3>
+      <ul id="being-bonds" class="memory"></ul>
+      <h3>Places</h3>
+      <ul id="being-places" class="memory"></ul>
+      <h3>Notebook</h3>
+      <ul id="being-notes" class="memory"></ul>
+      <h3>Memory</h3>
+      <ol id="being-memory" class="memory"></ol>
+      <details>
+        <summary>Last prompt and reply</summary>
+        <pre id="being-prompt" class="prompt"></pre>
+      </details>
+    </div>
+
+    <div class="group">
+      <h2>Tool</h2>
+      <div class="row" id="tools">
+        <button class="tool active" data-tool="inspect" title="Inspect a cell (1)">Inspect</button>
+        <button class="tool" data-tool="walk" id="tool-walk" title="Walk there (4)" hidden>Walk</button>
+        <button class="tool" data-tool="fire" title="Set fire (2, or Shift+click)">Fire</button>
+        <button class="tool" data-tool="water" title="Pour water (3, or Alt+click)">Water</button>
+      </div>
+      <label class="field">Water brush
+        <input type="range" id="brush" min="0" max="6" step="1" value="1">
+      </label>
+      <p class="muted small">With Fire or Water, drag to paint. Right-drag pans with any tool.</p>
+    </div>
+
+    <div class="group">
+      <h2>Weather and fire</h2>
+      <dl class="stats">
+        <dt>Wind</dt><dd><span id="wind-arrow" class="arrow">→</span> <span id="wind">–</span></dd>
+        <dt>Burning cells</dt><dd id="burning">–</dd>
+        <dt>Mellows</dt><dd id="deer-count">–</dd>
+        <dt>Snarls</dt><dd id="wolf-count">–</dd>
+      </dl>
+      <dl class="stats">
+        <dt>Raining</dt><dd id="raining">–</dd>
+        <dt>Cloud cover</dt><dd id="cloud-cover">–</dd>
+        <dt>Temperature</dt><dd id="temp-range">–</dd>
+      </dl>
+      <h3>Water, in layers</h3>
+      <dl class="stats" id="budget">
+        <dt>Surface</dt><dd id="b-surface">–</dd>
+        <dt>Soil</dt><dd id="b-soil">–</dd>
+        <dt>Vapour</dt><dd id="b-vapour">–</dd>
+        <dt>Clouds</dt><dd id="b-cloud">–</dd>
+        <dt>Total</dt><dd id="b-total">–</dd>
+      </dl>
+      <h3>Events</h3>
+      <ol id="events" class="events"><li class="muted">none yet</li></ol>
+    </div>
+
+    <div class="group">
+      <h2>Layers</h2>
+      <label class="check"><input type="checkbox" id="show-shade" checked> Hillshade</label>
+      <label class="check"><input type="checkbox" id="show-water" checked> Water</label>
+      <label class="check"><input type="checkbox" id="show-veg" checked> Vegetation</label>
+      <label class="check"><input type="checkbox" id="show-springs" checked> Springs</label>
+      <label class="check"><input type="checkbox" id="show-clouds" checked> Clouds and rain</label>
+      <label class="check"><input type="checkbox" id="show-border" checked> World outline</label>
+      <label class="field">Overlay
+        <select id="overlay"><option value="">none</option></select>
+      </label>
+      <label class="field">Opacity
+        <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.75">
+      </label>
+      <h3>Plants</h3>
+      <ul id="plant-legend" class="legend-list"></ul>
+      <div id="legend" hidden>
+        <div id="legend-bar"></div>
+        <div class="legend-labels"><span id="legend-min"></span><span id="legend-max"></span></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>Tuning</h2>
+      <p class="muted small">Changes apply on the next tick. Reset keeps them.</p>
+      <div id="tuning"></div>
+      <div class="row tuning-actions">
+        <button id="params-default" title="Back to the values the server started with">Defaults</button>
+        <button id="params-save" title="Write all settings to config/tuned.toml">Save</button>
+      </div>
+      <p id="params-saved" class="muted small"></p>
+    </div>
+
+    <div class="group">
+      <h2>Cell</h2>
+      <p id="inspect-empty" class="muted">Click the map to inspect a cell and see its cross-section.</p>
+      <div id="inspect" hidden>
+        <dl class="stats" id="inspect-values"></dl>
+        <h3>Underground, top first</h3>
+        <ol id="inspect-column"></ol>
+      </div>
+    </div>
+
+    <p class="muted small">Drag to pan · wheel to zoom · Shift+click fire · Alt+click water · 1 2 3 tools · Space play/pause · . step · F fit</p>
+  </aside>
+
+  <script type="module" src="/viewer/main.js?v=41"></script>
+</body>
+</html>

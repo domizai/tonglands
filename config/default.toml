@@ -1,0 +1,1332 @@
+# All sizes are in cells or layers, never fractions of the map,
+# so the world behaves the same at any map size.
+
+[world]
+width = 48
+height = 48
+depth = 6             # underground layers per column (below that: bedrock)
+seed = 42
+
+[time]
+tick_seconds = 1.0    # real seconds per tick at speed 1
+ticks_per_hour = 20   # how often each can think and act in an hour of the world: 20 makes a day of 480 ticks, 10 one of 240. Lengths of time in
+                      # this file are in hours or days, and hunger, walking and growth are per hour or day: they stay the same. Only blows in a
+                      # fight, wildfire, water and weather go by ticks, and each thought and most deeds take one: more ticks bring more of these
+start = 6.0           # hour at which a new world begins, 0 to 24; its first day is that much shorter
+
+# How hard life is: the slider at the top of "Tuning". In the middle everything is as it stands in this file; towards the ends it goes in a
+# straight line to the values below. Anything that can be tuned may be listed, in the units of this file; what isn't listed never changes.
+[difficulty]
+level = 0.5           # with which a new world begins: 0 = easy, 0.5 = as in this file, 1 = hard
+
+[difficulty.easy]
+"agents.energy_per_token" = 0.025
+"agents.metabolism" = 45
+"agents.food_energy" = 2500
+"plants.food_speed" = 1.5
+"skills.hunt_chance" = 0.65
+"skills.fish_chance" = 0.65
+"year.colder" = 12
+"agents.cold_cost" = 0.4
+"tiredness.night_wild" = -200
+"shelter.wear" = 0.06            # gone after about 17 days
+"wolves.deer_per_wolf" = 6
+"wolves.bite" = 220
+"wolves.bite_lands" = 0.45
+"monster.fist" = 1200
+"monster.claws" = 1800
+"monster.slam" = 2400
+
+[difficulty.hard]
+"agents.energy_per_token" = 0.055
+"agents.metabolism" = 90
+"agents.food_energy" = 1600
+"plants.food_speed" = 0.6
+"skills.hunt_chance" = 0.35
+"skills.fish_chance" = 0.35
+"year.colder" = 22
+"agents.cold_cost" = 0.9
+"tiredness.night_wild" = -600
+"shelter.wear" = 0.14            # gone after about 7 days
+"wolves.deer_per_wolf" = 2.5
+"wolves.bite" = 500
+"wolves.bite_lands" = 0.75
+"monster.fist" = 2800
+"monster.claws" = 4200
+"monster.slam" = 5600
+
+# Where worlds are kept. "browser": every browser keeps its own, for this address, until its data are deleted; they are saved only while a page is
+# open, although the world goes on without one. "folder": as files in saves/, also while no page is open; for worlds that run on their own for long.
+[saves]
+keep_in = "browser"
+
+# Autosave is on until somebody switches it off in the panel "World". Worlds that are kept in the browser are only saved while a page is open.
+[autosave]
+minutes = 5           # of real time between two; each world has one file, which is written over
+
+[terrain]
+max_height = 40.0     # surface height range, in layers
+hill_size = 128       # cells, size of the largest landforms
+octaves = 6
+persistence = 0.5
+form = "hills"         # hills, ridges (sharp crests) or valley (one that winds between slopes)
+relief = 1.0          # how high the land rises, times as much as usual
+hill_share = 1.0      # smaller: more hills or lakes, and smaller ones
+land = 0.0            # more land and less sea; below 0 the other way round
+sand = 0.0            # share of the land that is sand, as in a desert
+oasis = 2             # cells around water that stay green there
+sand_fertility = 0.12 # beside 1 for good soil: below 0.1 hardly anything ever grows on sand
+# A world less than two such landforms wide gets smaller ones, or it would be flat, and all sea or all land:
+small_height = 0.8    # how much lower they are then: 0 = as high as large ones, 1 = in proportion to their width
+small_vary = 0.4      # and how much that differs from one world to the next: some are gentle, others hilly
+small_spread = 0.12   # how much heights differ
+small_land = 0.08     # more land and less sea, the smaller it is: six creatures need enough to eat
+small_chance = 0.03   # how much the share of sea differs from one world to the next
+contrast = 2.4        # stretches the noise around its mean
+max_step = 2.5        # layers from one cell to the next at most, about 57 degrees: where a new world would be steeper, earth slides down until it rests (0 = no limit)
+flatness = 1.6        # > 1 flattens lowlands, sharpens peaks
+lake_level = 0.24     # fraction of max_height; lower ground starts under water
+beach_height = 1.0    # layers above lake level that are sandy
+
+soil_depth = 4.0      # soil layers on flat lowland
+steep = 1.5           # slope (layers per cell) where soil is gone
+
+clay_size = 24        # cells, size of clay deposits
+clay_threshold = 0.58
+clay_max_above_lake = 10.0
+clay_thickness = 2
+clay_patches = 4.0    # bare patches of clay beside water, for every 1000 cells of land, at least 2 (without water: in the lowest places)
+clay_cells = 5        # cells of such a patch
+clay_deep = 3         # layers of it
+
+ore_size = 16         # cells, size of ore veins
+ore_threshold = 0.74
+ore_min_depth = 5
+ore_thickness = 2
+flint_rate = 0.004    # chance per stone voxel in the upper layers
+flint_max_depth = 6
+pyrite_rate = 0.002   # chance per stone voxel below pyrite_min_depth
+pyrite_min_depth = 4
+metal_veins = 3.0     # for every 1000 cells of land, at least 2: reddish rock that shows on the ground, with metal in it
+metal_cells = 3       # cells of a vein that show; about as many more lie hidden beside them
+metal_deep = 2        # layers of it in each of them, at least; some have one more
+rock_outcrops = 0     # bare grey rock added for every 1000 cells of land, at least 2 (such as 2.0), if a world has less on its slopes. 0: some worlds have none at all
+rock_cells = 10       # cells of such an outcrop
+rock_deep = 4         # layers of it
+
+groundwater_smoothing = 40  # cells; the water table follows a smoothed surface
+groundwater_depth = 3.0     # layers below the smoothed surface
+moisture_reach = 8.0        # layers; deeper water table means drier soil
+
+[rivers]
+threshold = 250             # catchment in cells where a river starts (at a spring)
+min_depth = 0.3             # layers, at the source: can be waded through
+depth_per_doubling = 0.1    # deeper each time the catchment doubles
+max_depth = 1.0
+freeboard = 0.1             # layers the water stands below its banks
+wide_1 = 4000               # catchment where a river becomes 3 cells wide
+wide_2 = 20000              # ... 5 cells wide
+pond_depth = 1.0            # how deep ponds and lakes are, times the depth of their hollow: they are what feeds the springs
+pond_min_depth = 0.5        # depressions deeper than this hold a pond
+meander = 1.2               # layers of smooth noise added for routing, makes rivers wind
+meander_size = 10           # cells, size of the bends
+routing_noise = 0.05        # layers; breaks ties on flat ground
+
+[vegetation]
+forest_size = 48      # cells, size of forest patches
+forest_level = 0.45   # lower = more forest
+tree_density = 1.0 
+bush_density = 0.10
+grass_min_fertility = 0.12
+least_trees = 0.012          # share of the land that has a tree that gives wood, at least: 12 of 1000 cells
+fruit_tree_share = 0.15      # share of trees that bear fruit
+berry_share = 0.3            # share of bushes that bear berries
+grain_size = 20              # cells, size of wild grain patches
+grain_threshold = 0.67       # higher = fewer grain patches
+roots_moisture = 0.55        # roots grow where the ground is at least this wet
+roots_density = 0.08
+
+# Kinds of landscape (landscapes.py): the seed of a new world picks one, by `weight`. What stands here takes the place of the
+# settings above. climate: warmer in degrees, wetter = how much evaporates, times as much as usual.
+[landscapes.hills]
+weight = 1.0
+
+[landscapes.plains]
+terrain = { relief = 0.3, land = 0.03 }
+vegetation = { forest_level = 0.6, grain_threshold = 0.55, bush_density = 0.07 }
+
+[landscapes.steppe]
+terrain = { relief = 0.6, land = 0.12, groundwater_depth = 9.0, beach_height = 0.5 }
+vegetation = { forest_level = 0.78, grain_threshold = 0.7, bush_density = 0.3, berry_share = 0.55 }
+rivers = { threshold = 700, pond_min_depth = 1.2 }
+climate = { warmer = 3.0, wetter = 0.5 }
+
+[landscapes.forest]
+terrain = { relief = 0.9, land = 0.03 }
+vegetation = { forest_level = 0.25, fruit_tree_share = 0.2, bush_density = 0.14 }
+
+[landscapes.lakes]
+terrain = { relief = 0.7, hill_share = 0.6, land = -0.08 }
+vegetation = { bush_density = 0.14, berry_share = 0.4 }
+
+[landscapes.desert]
+terrain = { relief = 0.6, land = 0.03, sand = 0.92, sand_fertility = 0.01, oasis = 2, beach_height = 0.2, groundwater_depth = 5.0 }
+vegetation = { forest_level = 0.45, fruit_tree_share = 0.6, berry_share = 0.7, bush_density = 0.25 }
+climate = { warmer = 6.0, wetter = 0.5 }
+
+[landscapes.valley]
+terrain = { form = "valley", relief = 1.05, land = 0.03 }
+vegetation = { bush_density = 0.16, berry_share = 0.45, fruit_tree_share = 0.25 }
+
+[landscapes.mountains]
+terrain = { form = "ridges", relief = 1.6, land = 0.07 }
+vegetation = { forest_level = 0.4, bush_density = 0.22, berry_share = 0.6, fruit_tree_share = 0.3 }
+climate = { warmer = -1.0 }
+
+# The year (see systems/seasons.py). In midsummer it is as warm as [climate] says. Everything in winter follows from the
+# temperature of each cell: it comes to the mountains first, and hardly to a desert.
+[year]
+days = 8                     # how long it is (0 = none, always midsummer). A Tongling lives for about 1.5 of them ([genes.lifespan], in days)
+first_day = 4                # on which day of the year a new world begins. Of 8: 1 midwinter, 2 and 3 spring, 4 and 5 summer, 6 and 7 autumn, 8 winter
+colder = 17.0                # degrees colder in midwinter than in midsummer
+snow_below = 1.0             # degrees C below which rain falls as snow
+snow_on_snow = 4.0           # and where snow lies already, as the air is colder over it: so it hardly ever rains on snow
+snow_clouds = 0.3            # and it falls out of clouds this much thinner than rain does, as cold air holds little water
+drifts = 0.03                # share of the difference in snow between two cells that the wind evens out per tick, below zero
+melts = 0.000006             # layers of snow that melt per tick at 1 degree above zero; at 10 degrees 30 times as much
+rain_melts = 1.0             # layers of snow that a layer of rain washes away
+deep_snow = 0.008            # layers of water that make deep snow, as high as it gets to be seen
+freezes = 0.002              # thickness of ice (from 0.6 on it closes the water and carries, 2 is the most) that grows per tick and degree below zero, on still water half a layer deep
+thaws = 0.0012               # and that melts per tick and degree above zero
+still_water = 0.03           # layers the surface falls from cell to cell where ice grows only half as fast: running water stays open longer
+ice_opens = 1.4              # up to this thickness anyone can make a hole in it, to fish or to take water
+bare_below = 5.0             # mean of day and night in degrees C below which trees and bushes are bare ...
+leaves_above = 10.0          # ... and above which they have all their leaves
+fruit_falls = 2.4            # share of what hangs on bare plants that falls and rots per day (2.4: half of it within 7 hours)
+
+[weather]
+wind_strength = 0.8          # mean; 0 = calm, 1 = fire spreads twice as fast downwind
+wind_change = 0.01           # random drift per tick (radians for direction)
+lightning_per_day = 1200.0   # strikes per 1200 ticks, however long a day is, per 100,000 cells under full storm cloud. As storms are rare and small, that is about one a year in a world of 32 x 32: two in a forest, one in two or three years on a steppe; four times as many at 64 x 64
+storm_cloud = 0.04           # cloud density (layers) of a full storm
+lightning_open_ground = 0.2  # chance a strike on open ground counts (trees always do)
+
+[fire]
+pace = 0.1                   # how fast fires move and burn; reach stays about the same (1 = as fast as an agent walks)
+spread = 0.03                # heat a burning neighbour passes on per tick; decides how far fires get, hardly how fast
+cooling = 0.85               # share of heat kept per tick
+uphill = 0.5                 # extra spread per layer the target lies higher
+ignite_grass = 0.30          # ignition points (heat) on dry ground
+ignite_bush = 0.40
+ignite_tree = 0.50
+moisture_resist = 0.8        # added to the ignition point at full moisture
+ignite_chance = 0.25         # chance per tick that a cell above its ignition point catches
+burn_rate = 0.02             # fuel used per tick while burning
+drying = 0.02                # moisture lost per tick per unit of heat
+moisture_recovery = 0.002    # share of the gap to base moisture regained per tick
+ash_fertility = 0.15         # fertility added where something burnt
+douse_moisture = 0.9         # ground this wet puts a fire out
+rain_douse = 0.0005          # rain per tick (layers) that puts a fire out
+rain_cooling = 50.0          # heat removed per layer of rain
+
+[plants]
+every = 20                   # ticks between plant updates
+growth_speed = 1.0           # multiplies every species' growth
+food_speed = 1.0             # multiplies how fast food comes back
+spread_speed = 1.0           # multiplies how often plants seed their neighbours
+stress = 0.15                # conditions below this make plants weaker
+vigor_rate = 0.48            # how fast vigor changes per day
+stumps_last = 10             # days until the stump of a felled tree is gone; it is in nobody's way
+stump_sprouts = 0.67         # share of the felled trees that sprout again from their stump, if nothing is built, dug or sown there (0 = none, 1 = all); they grow as slowly as any young tree
+sprouts_after = 2            # days until they do, half as many to half as many more; in winter they wait
+reseed = 0.9                 # chance an annual comes up again where it died
+decay_fertility = 0.05       # fertility a dead plant gives back
+fertility_recovery = 0.24    # share of the gap to base fertility regained per day (0.24 = half of it in 3 days)
+harvest_fertility = 0.05     # fertility used per unit of food harvested
+mutation = 0.03              # genome change per generation (yield, drought, speed)
+genome_spread = 0.1          # variation of wild plants at generation
+ash_fade = 0.01              # share of ash gone per 20 ticks
+sprout = 0.96                # how often a day bare soil sprouts, on average (x fertility x moisture)
+sprout_grain = 0.1           # share of sprouts that are wild grain
+sprout_roots = 0.05          # share that are roots (on wet ground)
+tended_growth = 20.0         # a perfectly sown plant grows this much faster (20 = 21 times as fast)
+tended_yield = 2.0           # and bears this much more food (2 = three times as much)
+tended_refill = 6.0          # and its food comes (back) this much faster
+tended_hardy = 0.4           # and stands the cold better: this share of the warmth it lacks is made up for
+mushrooms = 0.0288           # how often a day some come up in a cell beside a tree on moist ground, half of them of each kind
+mushrooms_wet = 40.0         # times as many where the rain has just made the ground wet
+mushrooms_at_start = 0.12    # share of the cells beside trees that have some in a new world
+seeds_per_unit = 10          # seeds agents can plant from one unit of seed in a harvest
+
+[water]
+rate = 0.12                  # share of the drop that flows per substep (keep <= 0.125 with 8 neighbours)
+substeps = 4                 # flow passes per tick
+max_outflow = 0.2            # friction: most of its water a cell can pass on per pass
+friction_depth = 0.8         # water shallower than this flows slower (0 = off)
+river_speed = 0.3            # how fast water runs in a river's bed, compared with open ground: slower means deeper rivers
+spring_flow = 0.06           # layers of water a spring gives per tick, taken from the lakes (0 = off)
+spring_depth = 0.25          # layers: how far the springs may draw a lake down below its first level
+spring_reserve = 0.5         # layers of water a lake always keeps
+min_depth = 0.0005           # thinner films evaporate
+wet_depth = 0.02             # water this deep counts as standing water (puts out fire, soaks ground)
+
+# Ground (see systems/ground.py): water seeping into the soil beside it, creeping downhill in the soil, and digging.
+[ground]
+every = 5                    # ticks between steps of seeping and creeping
+seep = 0.005                 # share of the difference that evens out per tick (0 = off)
+reach = 3                    # cells from the water that seepage gets
+creep = 0.002                # share of its soil water that a steep cell passes on to lower ones per tick (0 = off): hollows stay moist for longer
+creep_slope = 1.0            # layers from one cell to the next that count as steep; where it is flatter, less moves on
+max_depth = 3                # layers agents can dig down
+
+# Fish (see systems/fish.py): a stock in deeper water that grows back and can be fished out.
+[fish]
+every = 20                   # ticks between updates
+min_depth = 0.3              # layers of water fish need
+far_out = 2.0                # times as large as others are those in water that nobody can reach from where one can stand, only from a boat
+growth = 0.288               # growth per day (fastest when the water is half full)
+spread = 0.1                 # share of the difference that swims to the next cell per update
+food_per_cell = 0.15         # food in a cell full of fish
+
+[climate]
+base_temp = 18.0             # degrees C at the lowest ground, averaged over the day
+day_amplitude = 3.0          # warmer in the afternoon, cooler at night
+belt_amplitude = 8.0         # a warm and a cold belt across the map (north to south)
+lapse_rate = 0.3             # degrees colder per layer of elevation
+air_capacity = 0.07          # water the air above a cell holds at 20 C, in layers; the less, the more clouds and the less rain
+capacity_per_degree = 0.07   # warm air holds more: doubles about every 10 C
+initial_humidity = 0.85      # share of capacity the air starts with; where there is little water it stays about like that for long
+settle_days = 1.0            # so many times 1200 ticks of weather a new world already has behind it, so that there are clouds; above 128 cells fewer
+evaporation_water = 0.003    # layers per tick from open water (warm, dry air)
+evaporation_cover_depth = 0.1 # shallower water covers only part of a cell and evaporates less
+evaporation_soil = 0.00005   # layers per tick from saturated soil
+cloud_speed = 0.3            # cells per tick at wind strength 1
+air_diffusion = 0.05         # how much vapour and clouds spread out per tick
+condensation = 0.05          # share of excess vapour that condenses per tick
+lift = 0.6                   # where air rises, clouds form before it is full: at 15:00 when that much is still missing (0.6 = from 40 % on), by night a fifth of it. More = more clouds by day (0 = only in full air, so mostly by night)
+lift_size = 14.0             # cells from one patch of rising air to the next
+rain_threshold = 0.03        # cloud density (layers) where rain starts
+rain_until = 0.3             # a shower goes on until the cloud is down to this share of the threshold
+rain_rate = 0.03             # share of a raining cloud that falls per tick; higher = shorter, heavier showers
+soil_capacity = 0.1          # layers of water good soil holds; the less, the more a shower wets it
+soil_drain = 0.0001          # share of soil water per tick that sinks deep and comes out in the next river or lake below: feeds them, dries the land
+
+# Plant species. Ids are fixed in materials.Veg; everything else is here.
+# Rates are per day, `life` is in days. form decides how a plant burns (grass/bush/tree) and whether
+# lightning prefers it (tree). Temperatures in degrees C: growth is best at temp_opt
+# and stops below temp_min or above temp_max. need is the soil moisture (0..1) for
+# full growth. food_max is the harvestable food when ripe, food_rate how fast it
+# comes back. annual plants die after `life` days; perennials keep going.
+# overtakes: species this one can spread into (shading them out).
+
+[species.grass]
+form = "grass"
+grow = 1.44
+need = 0.05
+temp_min = -5.0
+temp_opt = 18.0
+temp_max = 38.0
+fertility_use = 0
+food_max = 0.0
+food_rate = 0
+seed_share = 0.0
+spread = 0.384
+annual = false
+life = 0
+overtakes = ["grain"]
+
+[species.grain]
+form = "grass"
+grow = 0.192
+need = 0.15
+temp_min = 2.0
+temp_opt = 20.0
+temp_max = 34.0
+fertility_use = 0.0192
+food_max = 1.0
+food_rate = 0.384
+seed_share = 0.5
+spread = 0.336
+annual = true
+life = 10
+overtakes = ["grass"]
+
+[species.roots]
+form = "grass"
+grow = 0.24
+need = 0.35
+temp_min = 0.0
+temp_opt = 16.0
+temp_max = 30.0
+fertility_use = 0.0144
+food_max = 0.8
+food_rate = 0.24
+seed_share = 0.2
+spread = 0.096
+annual = false
+life = 0
+overtakes = []
+
+[species.bush]
+form = "bush"
+grow = 0.384
+need = 0.12
+temp_min = -5.0
+temp_opt = 16.0
+temp_max = 35.0
+fertility_use = 0
+food_max = 0.0
+food_rate = 0
+seed_share = 0.0
+spread = 0.096
+annual = false
+life = 0
+overtakes = ["grass"]
+
+[species.berry]
+form = "bush"
+grow = 0.192
+need = 0.18
+temp_min = 0.0
+temp_opt = 20.0
+temp_max = 34.0
+fertility_use = 0.0096
+food_max = 0.6
+food_rate = 0.288
+seed_share = 0.3
+spread = 0.072
+annual = false
+life = 0
+overtakes = ["grass"]
+
+[species.tree]
+form = "tree"
+grow = 0.096
+need = 0.18
+temp_min = -8.0
+temp_opt = 15.0
+temp_max = 32.0
+fertility_use = 0
+food_max = 0.0
+food_rate = 0
+seed_share = 0.0
+spread = 0.048
+annual = false
+life = 0
+overtakes = ["grass", "bush"]
+
+[species.fruit_tree]
+form = "tree"
+grow = 0.0576
+need = 0.20
+temp_min = 2.0
+temp_opt = 22.0
+temp_max = 34.0
+fertility_use = 0.0096
+food_max = 1.0
+food_rate = 0.288
+seed_share = 0.1
+spread = 0.0384
+annual = false
+life = 0
+overtakes = ["grass", "bush"]
+
+# Mushrooms come up beside trees, soon after rain ([plants] mushrooms), and are gone after `life` days. They like the shade.
+# The second kind looks tempting and is poisonous ([agents] poison).
+[species.mushroom]
+form = "grass"
+grow = 2.4
+need = 0.12
+temp_min = 0.0
+temp_opt = 14.0
+temp_max = 32.0
+fertility_use = 0
+food_max = 0.6
+food_rate = 1.92
+seed_share = 0.0
+spread = 0
+annual = true
+life = 2.5
+overtakes = []
+
+[species.toadstool]
+form = "grass"
+grow = 2.4
+need = 0.12
+temp_min = 0.0
+temp_opt = 14.0
+temp_max = 32.0
+fertility_use = 0
+food_max = 0.6
+food_rate = 1.92
+seed_share = 0.0
+spread = 0
+annual = true
+life = 2.5
+overtakes = []
+
+# Speed, sight, carrying capacity, memory, patience and model temperature are genes:
+# see [genes.*] below.
+[agents]
+enabled = true
+count = 6                    # agents placed at world creation, close to each other
+names = true                 # invented names for the first agents, and parents name their children; false: A1, A2, ...
+llm_url = "http://127.0.0.1:8090/v1/chat/completions"
+slots = 8                    # agents thinking at once (match llama-server -np)
+take_turns = true            # those who have just heard somebody speak think one after another, in random order, while the world stands still: each hears what the one before has said. false: all at the same time (mind.py)
+steady_prompts = true        # what stays the same comes first and memories only grow at the end, so that the model needn't read it all again for each thought; false: as it was before (steady.py)
+max_tokens = 280             # the most an answer may have; if it is less than the longest thought, goal and speech together take, answers break off
+think_timeout = 60           # seconds before an LLM call is given up
+can_try = false              # true: they have one more action, "try", for anything the others don't cover. Good for finding out what they lack: see attempts_file
+attempts_file = ""           # every try can be written to a file such as "data/attempts.jsonl", across resets, worlds and restarts; "" = not
+failures_file = ""           # the same for every action that failed
+knowledge = 1                # what the beings know of the world: 0 everything; 1 a part of the manual, and they learn the rest from each other (knowledge.py)
+knowledge_at_start = 3       # chapters each founder knows
+know_winter = 0.33           # share of the founders who know, besides, that winter comes, when, and that one needs supplies (at least one)
+know_pottery = 0.17          # and of those who know how to make a pot (at least one); nobody knows both to begin with
+know_farming = 0.5           # share of the founders who know about farming, on top of what else they know (0 = as many as of any other chapter: about one)
+know_houses = 0.33           # and about houses
+lesson_takes = 5             # hours it takes to teach somebody a chapter (0 = at once)
+knowledge_by_watching = 4    # how often one has to see from close by how it is done to know a chapter
+game_master = 0              # who answers what doesn't work: 0 fixed rules; 1 a model judges what they try; 2 and every action that failed
+start_energy = 10000.0       # founders start well fed: enough for over 100 thoughts
+max_energy = 10000.0         # nobody holds more: whoever is full can't eat, and what is left over stays where it is (0 = no limit)
+start_warmth = 12.0          # degrees C: agents start where it is at least this warm on average, if there is such a place
+energy_per_token = 0.04      # energy each token of what an agent perceives and answers costs (the rules it is told are free)
+deed_cost = 87.0             # energy that each deed, and setting out for a walk, costs your own Tongling, as thinking does the others: half of their thoughts cost more, half less (0 = nothing)
+person_pace = 10             # ticks a second at most while your own Tongling is in the world: you have to think, too (0 = no limit)
+metabolism = 60              # energy per hour while awake, whatever it does: about 1000 a day, as much as ten thoughts. Whoever only waits lives for about 4 days without food, whoever does much for less than 2
+food_energy = 2000.0         # energy per unit of food eaten
+grain_fills = 1.5            # but grain gives so many times as much: a reason to have a field
+poison = 3000.0              # energy that a unit of poisonous mushrooms costs whoever eats it, and at most a whole meal of them
+portion = 1.0                # food one take or eat gathers at most
+meal = 3.0                   # food eaten at once from what an agent carries, at most
+hungry = 30                  # thoughts left below which an agent feels hungry, and is told what it has to eat (0 = off)
+hunger_warning = 12          # thoughts left below which an agent is told that it will starve (0 = off)
+eats_to_live = true          # whoever would starve that very moment eats what it has in its hands or in its own pot, without thinking about it
+well_fed = 60                # thoughts left from which on an agent is told that it isn't hungry (0 = off)
+child_hunger = 20            # thoughts left below which a parent who sees its child is told (0 = off)
+hearing = 8                  # cells a normal voice carries
+call_reach = 20              # cells a call for help carries; it wakes whoever sleeps
+call_hours = 4               # how long others see that a being has called for help, in hours of the world; so long the same need wakes nobody twice
+overheard_wakes = false      # words meant for someone else interrupt and wake the others too; if not, they take them in at their next thought
+max_places = 8               # places an agent remembers the way to (own shelters, fields, named and told ones)
+max_deer = 3                 # living deer listed in a perception
+max_wolves = 3               # living wolves listed in a perception
+max_seen = 6                 # food sources listed in a perception
+search_steps = 40            # how far one search goes before it gives up
+walk_steps = 20              # how far "move_to N" goes, unless something new comes into sight on the way
+horizon = 60                 # steps from which lakes, forests, high ground and smoke can be made out (0 = off)
+sleep_hours = 6              # how long one sleeps at most, in hours of the world
+deep_water = 0.5             # water deeper than this can't be walked through
+drown_cost = 400             # energy lost per hour in deep water; Mellows and Snarls lose as large a share of their health
+swim_speed = 0.25            # how fast somebody swims who sets out to, compared with walking; first they put down all they carry
+swim_cost = 25.0             # energy each cell of it takes; walking takes none
+tread_cost = 100             # energy per hour for whoever stays in deep water without getting on
+swim = 2                     # cells per hour for whoever has fallen in, as through ice that melts: they swim to the nearest shore by themselves
+burn_cost = 30.0             # energy lost per tick on burning ground
+lightning_cost = 9000.0      # energy lost by whoever stands on the very cell lightning strikes: nearly a full bar (0 = nothing)
+cold_below = 12.0            # degrees C as felt; below this the cold costs energy
+cold_cost = 0.6              # energy per hour for each degree below that
+cold_bites = 0.3             # and on top for each degree times itself: what makes frost so much worse than a cool night
+night_sight = 0.4            # share of its sight an agent has left in the dark (1 = it sees as well as by day)
+night_chill = 6.0            # degrees colder it feels at midnight (nothing during the day)
+rain_chill = 6.0             # and in the rain
+wood_by_hand = 1             # pieces of wood one take breaks off a tree without an axe; the last one stays on it (axes: [axe])
+fish_takes = 2               # hours one round of fishing takes
+fish_size = [0.4, 1.0]       # food in a catch
+max_water = 1.0              # layers of water an agent can carry; poured out, it wets 9 cells
+max_wood = 8                 # pieces an agent can carry: enough for a shelter
+see_looks = false            # only how old others look; true: also how large they are, their shape and the colour of their fur, and each knows its own (about 90 tokens more per thought)
+deer_fact = true             # tell agents plainly how much meat a deer in sight would give
+wolf_fact = true             # tell agents hunted by wolves what drives wolves off and what they avoid
+spear_fact = true            # tell agents who carry wood but no spear what one would change, when deer are in sight
+planting_fact = true         # tell agents plainly when they carry seeds and stand by free ground
+fire_warning = 5             # steps: a fire this close wakes an agent and makes it think (0 = off)
+min_food = 0.1               # food below this isn't worth listing: a bite would give less than the thought costs
+dig_cost = 15.0              # energy per cell dug
+steal = true                 # false: agents can't steal from each other and don't know the action
+steal_chance = 0.35          # how often a beginner's theft works
+steal_asleep = 0.25          # added to that when the victim sleeps
+attack = true                # false: agents can't attack each other (deer they still can)
+attack_damage = 1200.0       # energy the victim loses, times the attacker's strength (it's gone, the attacker doesn't get it)
+attack_cost = 50.0           # energy a blow costs the attacker, times its strength, also when it misses
+attack_chance = 0.7          # how often a blow lands
+chase_lasts = 5              # hours an agent goes after a deer before it thinks again
+
+# Your own Tongling (agents/avatar.py). What isn't set here is as with everybody: a founder's body, a little different each
+# time. Take away the # in front of a line to set it. All of it is for your Tongling alone, and it is read again whenever you
+# step in: a new one gets it, one that comes back keeps its body. Only max_energy counts for that one, too.
+# The limits in [genes.*] don't hold here. But a faster, stronger body that sees further also uses up more energy.
+[avatar]
+# lifespan = 12              # days; whatever it is, it begins just old enough to have children
+speed = 20                   # cells per hour
+# sight = 20                 # cells, by day
+# strength = 1.0             # how hard it hits
+# capacity = 3.0             # food units it can carry
+# start_energy = 10000       # with how much it begins
+# max_energy = 10000         # how much it can hold (0 = no limit)
+# axe = true                 # whether it begins with one; not set: by chance
+# pickaxe = true             # the same
+# bow = true                 # with arrows ([bow] start_arrows); not set: if it knows about bows
+# knows = ["fire", "farming"]  # chapters it knows at the start, instead of those it is dealt; [] = nothing. There are:
+#   shelters, fire, trees and wood, metal and axes, stone and pickaxes, pottery, winter, farming, water and ditches, walls,
+#   spears, bows, houses, hunting, fishing, Snarls, the monster, mushrooms, children
+# What each of its deeds costs is above, under [agents]: deed_cost.
+
+# How fast it learns each skill: 1 = average, 2 = twice as fast.
+# talent_plant = 1.0
+# talent_take = 1.0
+# talent_attack = 1.0
+# talent_steal = 1.0
+# talent_fish = 1.0
+# talent_dig = 1.0
+# talent_build = 1.0
+# talent_hunt = 1.0
+# talent_pottery = 1.0
+
+# Its looks, as in [genes.shape_*] and [genes.fur_*].
+# fur_hue = 0.06             # 0 = red, 0.33 = green, 0.67 = blue
+# fur_light = 0.5            # 0 = dark, 1 = pale
+# shape_top = 0.0            # -1 = a pear, 1 = an upside-down pear
+# shape_waist = 0.0          # -1 = a belly, 1 = a waist
+# shape_corner = 0.0         # -1 = pointed, 1 = boxy
+# shape_slender = 0.0        # -1 = short and wide, 1 = tall and slender
+
+# Being awake makes tired, and only sleep helps (agents/tiredness.py). All in hours of the world.
+# Whoever stands on burning ground catches fire, and so does whoever survives lightning (agents/ablaze.py). Until it is out they
+# don't think: the fearful run around in circles, the brave run to water close by or roll on the ground.
+[ablaze]
+ticks = 20                   # how long it burns if nothing puts it out (0 = nobody catches fire)
+cost = 100.0                 # energy lost per tick
+roll = 2.0                   # how many times faster it is out for whoever rolls on the ground
+run = 2.5                    # how many times faster than they walk they run
+ignites = 0.15               # chance per step that whoever panics passes the fire on to what stands there, if it is dry enough
+heat = 0.6                   # how hot it gets there then, compare ignite_grass and so on
+
+[tiredness]
+enabled = true
+cycle = 48                   # hours from one long sleep to the next: 48 = every two days, 24 = every day. The three limits below belong to it: change them along with it
+sleep_needed = 7             # hours of sleep beside a campfire (within 1 step) that make up for all the others of such a cycle
+sleep_sheltered = 5          # in a complete shelter it takes only so many hours; half a shelter helps half as much
+sleep_wild = 9               # and out in the open, with neither, so many
+night_wild = -360.0          # energy that such a night brings out in the open: it costs as much as three or four thoughts
+night_fire = 0.0             # beside a campfire
+night_sheltered = 100.0      # and in a complete shelter; only as long as one is tired, so nobody can live on sleep
+tired_after = 30             # hours awake from which on they walk slower, see less far and hit less often
+exhausted_after = 42         # from here on much more so, and voices don't wake them any more
+drops_after = 60             # they fall asleep wherever they are
+tired_loses = 0.15           # share of speed, sight and aim that is gone when somebody begins to be exhausted ...
+exhausted_loses = 0.4        # ... and when they are about to drop
+
+# What they are like: temper, courage, generosity, sociability, curiosity, forgiveness, honesty, pride and humour, each from
+# 0 to 1 (agents/character.py). They are told in words what they are like, never what to do. It also decides how strongly
+# they feel what happens to them, and for how long.
+[goals]                      # what they want to achieve in the long run (goals.py): they set, change and drop them themselves
+enabled = true               # false: every thought begins from scratch, but for what they remember
+tired_after = 1.5            # days without getting on after which somebody of average persistence gets tired of a goal (4 times sooner or later at the ends)
+
+[character]
+enabled = true
+told = 4                     # of so many traits, the most pronounced ones, each is told
+told_from = 0.25             # and only of those at least this far from the middle: below 0.25 or above 0.75
+new = 0.15                   # how often a trait of a child comes from neither parent, but by chance
+stronger = 0.25              # how often it comes out more extreme than in the parent it is from
+change = 0.06                # how much each trait changes from parent to child
+anger_lasts = 6              # hours until anger has faded by half, for somebody neither forgiving nor bearing grudges
+anger_differs = 2.0          # and so many times longer for whoever bears grudges most, and shorter for the most forgiving (1 = the same for all)
+fear_lasts = 2               # hours until fear has faded by half
+strange_for = 12             # hours near each other after which somebody is no stranger any more (sooner if one does something for or to the other); strangers make the mistrustful uneasy
+affection = true             # they grow fond of others, miss them and grieve for them, and can be happy (hearts.py); false: only anger, fear and the like
+fond_lasts = 10              # days until affection has faded by half if nothing keeps it up
+misses_after = 24            # hours after which somebody of average sociability misses whom they are fond of (3 times sooner or later at the ends)
+grief_lasts = 24             # hours until grief has faded by half
+shaken_lasts = 4             # and until it is half as bad that somebody died in front of them whom they weren't fond of
+joy_lasts = 3                # hours until happiness has faded by half
+lonely_after = 18            # hours without company after which somebody of average sociability feels lonely (6 times sooner or later at the ends)
+
+# Who thinks: the models a Tongling can have. Each founder gets one by lot, a child that of one of its parents, and none is
+# told which. "share": how often it is drawn, compared with the others; 0 = never.
+#
+# The local one is behind llama-server (llm_url above). The others cost money and need a key, which must NOT be written here,
+# as this file is in git, but into a file called .env in the project's folder:
+#     ANTHROPIC_API_KEY=...
+# Without its key a model is never drawn. "uv run tonglands-models" tries the paid ones with one thought each.
+[minds]
+inherit = true               # false: children draw their model by lot, too
+spend_limit = 1.0            # dollars that the paid models may cost since Tonglands was started; then those who have them stop thinking, until it is raised
+stake_near = 6               # so many steps away, Snarls, the monster and wildfires are close enough that something is at stake
+stake_cold = 40              # and so much energy per hour is what the cold costs whoever is freezing
+
+# There can be several local ones, each behind a llama-server of its own, started with another --port. "url" says where one is;
+# without it, it is at llm_url in [agents]. "slots" is the same for all of them.
+#     [[minds.models]]
+#     name = "Qwen 4B"
+#     provider = "local"
+#     url = "http://127.0.0.1:8092/v1/chat/completions"
+#     share = 1
+[[minds.models]]
+name = "Local"
+provider = "local"
+reasoning = 0              # tokens it may reason before it decides (0 = it doesn't): 250 a little, 500, 1000 a lot. A thought takes longer, about 10 seconds for 500, and costs more energy. With 8192 tokens a slot about 1400 at most; for more, start llama-server with a larger -c. Can be changed under Tuning, too, while the world runs
+reasoning_at_stake = 500     # the same when something is at stake: it is attacked or starving, freezes, has a Snarl, the monster or a wildfire close by, or is offered a trade, a child or asked for help (agents/stakes.py)
+share = 1
+
+[[minds.models]]
+name = "Haiku 5.5"
+provider = "anthropic"
+model = "claude-haiku-5-5"
+effort = "low"               # how much it reasons before it answers: low, medium, high; what it reasons costs energy, too
+price = [0.10, 0.50, 0.01]   # dollars for a million tokens read, written, and read again from # the provider's cache (December 2026)
+share = 1
+
+[[minds.models]]
+name = "GPT-6 Luna"
+provider = "openai"
+model = "gpt-6-luna"
+effort = "low"
+price = [0.10, 0.50, 0.01]
+share = 1
+
+# Reproduction and ageing. Genes are hidden from agents; the engine turns them into
+# the body and mind. Founders get random genes around `mean` (spread is relative);
+# children inherit (from one parent, or a mix of two) with a little mutation.
+[life]
+mutation = 0.08              # relative change per gene per generation
+look_blend = 0.3             # how children mix their parents' looks, gene by gene: near 0 = all of one parent, 1 = any mixture is as likely, more = in the middle
+look_mutation = 0.08         # and how much each gene of the looks changes, in shares of its range
+adult_share = 0.15           # share of the lifespan before an agent can reproduce
+alone = false                # true: an agent can also have a child without a partner (a mutated copy)
+reproduce_min_energy = 3000.0
+child_energy = 5000.0        # energy a child starts with, paid by the parent(s)
+reproduce_cost = 300.0       # energy lost in reproducing, on top of the child's share
+cooldown = 24                # hours between births for one agent
+offer_lasts = 10             # hours an offer to reproduce together stays open
+ageing = 0.5                 # what living costs (agents.metabolism) grows by up to this much in the second half of life
+decline = 0.6                # share of sight and speed left at the end of life (1 = they stay the same)
+explain_ageing = false       # true: tell agents that age is why they see less and walk slower
+looks_old = 0.7              # share of the lifespan after which others see an agent as old
+corpse_lasts = 2.5           # days a body lies before it is gone
+max_population = 32          # above this the higher power strikes at random
+readiness_fact = true        # tell agents plainly when their body is ready for a child
+lifespan_fact = true         # tell agents, once they are grown up, how old they are and how long beings live
+childless_fact = 0.5         # from this share of an average life on, tell those without children that they have none (0 = never)
+
+# Growing up: a child can't do everything yet. Ages are shares of the way to being grown up, which
+# takes life.adult_share of a life (about 1.8 days). What isn't listed here can be done from birth.
+[growing]
+enabled = true               # false: children can do whatever the grown can, except have children
+early = 0.25                 # from here on (about 11 hours old) a child can do these:
+early_actions = ["plant", "pour", "build", "dig", "fish", "trade", "name"]
+late_actions = ["steal", "attack", "reproduce"]  # and these when it is grown up
+newborn_strength = 0.3       # share of its later strength, and of what it will be able to carry, a newborn has; it grows evenly
+
+# The notebook (see notes.py): what agents write down stays for good, but they have to read it.
+[notes]
+entries = 200                # entries a notebook holds
+shown = 10                   # entries one read brings back at most
+in_mind = 10                 # entries that are in every thought: the latest, and those about what is around (0 = only after a read)
+in_mind_latest = 4           # of these, at least this many are the latest ones
+facts = true                 # tell agents plainly when old memories are being lost and the notebook lies unread
+unread_after = 15            # hours without writing or reading until the notebook counts as unread
+at_sleep = true              # falling asleep, an agent gets one extra thought to tidy its notebook: cross out, merge, add
+sleep_entries = 3            # entries it can add then at most
+sleep_cross_out = 2          # entries it can cross out then at most; small models would throw everything away
+similar = 0.8                # a new entry replaces an old one this much like it (share of the same words, same beings; 1 = never)
+sleep_pages = 40             # of its notebook, the latest entries it goes through then
+min_new = 8                  # memories since the last time that make this worth a thought
+
+# Shelters (see systems/shelters.py): built from wood, they protect everyone within one step.
+[shelter]
+wood_needed = 8              # pieces of wood for a complete shelter, for a beginner
+warmth = 15.0                # degrees a complete shelter adds; it also keeps the rain off
+wear = 0.096                 # share lost per day (0.096 = gone after about 10 days, without repair)
+quality_lasts = 2.0          # a master's shelter lasts this much longer (2 = three times as long)
+fire_damage = 0.02           # share lost per tick in the full heat of a wildfire
+flood_depth = 0.3            # layers of water in it at which it warms no more, brings no better sleep and keeps food no longer; half as much takes half of that. For houses, too (0 = floods do nothing)
+flood_wear = 2.0             # and it falls apart so many times as fast while that much stands in it
+# Things can be kept in it (agents/stores.py), for anyone to take. When it falls apart, they lie on the ground.
+store_food = 12.0            # so much food, about six days for one
+store_wood = 16              # so many pieces of wood
+store_other = 12             # so many tools and pieces of metal, clay and stone; seeds as many as one likes
+store_keeps = 2.0            # food keeps so many times as long in a complete one as in the hands (in a pot: [pot] keeps)
+
+# Houses (see systems/houses.py): built of wood, clay and stone, better than shelters. Those side by side are connected and share a roof; each
+# keeps a side without a house, for its door. How well they protect and how long they last depends on who built them.
+[house]
+wood = 6                     # pieces it takes
+clay = 4
+stone = 4
+shelter_saves = 4            # so many pieces of wood fewer if it is built on a complete shelter, whose wood goes into it
+warmth = 20.0                # degrees it adds (a shelter: 15)
+sleep = 4.0                  # hours of sleep that do in it (a shelter: [tiredness] sleep_sheltered)
+night = 200.0                # energy that such a night brings (a shelter: night_sheltered)
+quality_spread = 0.2         # by a beginner it is worse by this share, by a master better (0.2: 16 to 24 degrees, 160 to 240 energy); the numbers above are for one in between
+lasts = 3.0                  # times as long as a shelter by the same builder: about 30 days without repair by a beginner, 90 by a master
+fire_damage = 0.08           # share of the damage that a wildfire does to a shelter: if all around it burns, a shelter is gone and a house loses 20 % (grass) to 70 % (forest)
+store_food = 24.0            # so much food fits in (a shelter: 12); of everything else as much as in a shelter
+store_keeps = 3.0            # food keeps so many times as long in one in good order as in the hands (a shelter: 2)
+monster_damage = 0.6         # share of its condition it loses when the monster runs through it, which breaks a shelter for good
+painted = 0.5                # share of the clay houses that are painted, in the colour of whoever began them; the others stay as clay is
+
+# Campfires (see systems/campfires.py): warm everyone close by while the wood lasts.
+[campfire]
+hours_per_wood = 7.5         # how long one piece of wood burns
+max_hours = 30               # most a fire can hold (4 pieces)
+warmth = 15.0                # degrees it adds right next to it; a quarter less per step further away
+reach = 3                    # steps
+wet_hours = 2.5              # hours of ordinary rain until a fire in the open is soaked and goes out; next to a shelter it gets less wet
+ordinary_rain = 0.00045      # layers per tick; twice as much soaks it twice as fast
+dry_hours = 6                # hours without rain until something soaked is dry again
+light_below = 0.5            # how wet wood and ground may be to light a fire, 0 dry to 1 soaked
+cold_rots = 0.1              # ticks of wood a cold fireplace loses per tick, until nothing is left of it
+seen_at_night = 40           # steps from which a fire can be seen in the dark
+light = 5                    # steps around a campfire or wildfire that it lights: what is there is seen from as far as by day
+spark = 0.004                # chance per hour that a fire nobody watches sets something alight
+dry_below = 0.25             # moisture below which plants next to it can catch fire
+
+# Walls (see systems/structures.py): one piece of wood per cell for a beginner.
+[structures]
+steepest = 0.65               # layers the ground may fall across a cell for a shelter, a wall or a campfire to stand there (0.5 = nearly flat, 2 = most rock too)
+wear = 0.048                 # share lost per day (0.048 = gone after about 3 weeks, without repair)
+
+# Deer (see systems/deer.py): herds that graze, flee, breed and can be hunted out.
+[deer]
+enabled = true
+land_per_deer = 150.0        # cells of grass or grain one deer needs: how many the land feeds
+closer = 0.7                 # how much less land one needs in worlds under 256 cells: 0 = as much, 1 = in proportion to their width
+start_share = 0.6            # of that number, how many there are at the beginning
+herd_size = 6                # about this many together; twice as many split up
+food = 8.0                   # meat on a grown deer, more than one agent can carry
+thin_in_winter = 0.5         # share of its meat a deer has lost by the end of winter; it is back by early summer (0 = never thin)
+rots_after = 2.5             # days a dead deer lies until its meat is gone
+health = 2000.0              # damage a grown deer takes before it dies (see attack_damage: about two blows)
+heals_in = 10                # days to recover fully from wounds
+notice = 8.0                 # steps from which a deer notices a being by day; half as far while it rests at night
+notice_hunter = 4.0          # the same for a master hunter
+safe = 18.0                  # steps it runs until it feels safe
+alarm = 6                    # steps from which others of the herd run along
+walk = 2.4                   # cells per hour while grazing, and when out of breath (for how fast Tonglings walk see [genes.speed])
+run = 24                     # cells per hour while it has breath and no wounds
+breath = 80.0                # steps it can run at a stretch, fewer when pressed from several sides
+fright = 0.8                 # breath it gets back when a blow lands: it bolts
+breath_back = 20             # hours of rest until it can run that far again
+starves_after = 6.25         # days without food
+bite_every = 1               # hours between bites
+bite = 0.3                   # of a plant's growth, or of the food on it, per bite
+bite_feeds = 0.04            # how much of a full stomach that is
+lifespan = 8                 # days, on average
+lifespan_differs = 0.25      # so much shorter or longer, at most (0.25 = 6 to 10 days); any length between is as likely
+grown_after = 32             # hours until a fawn is grown
+fawn_size = 0.35             # of a grown deer, at birth
+fawn_every = 21              # hours between fawns of one deer, at least
+breed = 0.11                 # chance per hour of a fawn after that, where there is plenty of room
+come_back_after = 2.5        # days, on average, until others walk in over the edge of the world once hardly any are left (0 = never)
+come_back = 4                # how many of them, fewer where the land doesn't feed that many
+
+# Wolves (see systems/wolves.py): packs that live on deer and at night go for beings who are alone.
+[wolves]
+enabled = true
+on_beings = true             # false: they hunt deer only
+deer_per_wolf = 3.5          # deer it takes to feed one wolf: how many there are at the beginning, and at most
+pack_size = 4                # about this many together; twice as many split up
+food = 3.0                   # meat on a dead wolf
+health = 2000.0              # damage a wolf takes before it dies (see attack_damage)
+dodge = 0.4                  # share of the blows that would hit a deer but miss a wolf
+heals_in = 2.5               # days to recover fully from wounds
+walk = 4                     # cells per hour while roaming, and when out of breath (for how fast Tonglings walk see [genes.speed])
+run = 22                     # cells per hour while hunting
+breath = 160.0               # steps it can run at a stretch
+breath_back = 15             # hours of rest until it can run that far again
+sees = 18.0                  # steps from which it goes after prey
+smells = 25.0                # steps from which it finds a dead deer ...
+smells_herd = 60.0           # ... and which way living ones are, when it is hungry
+hungry = 0.8                 # full stomach = 1; below this the pack hunts, from dusk to dawn
+starving = 0.4               # below this also by day
+starves_after = 2.5          # days without food
+mouthful = 0.5               # food one wolf eats in an hour
+food_feeds = 0.15            # how much of a full stomach one unit of food is
+gives_up = 20                # hours a pack follows the same prey
+calm_for = 5                 # hours until it hunts again after that; three times as long if one of them was killed
+bite = 350.0                 # energy a being loses by a bite
+bite_deer = 0.3              # share of a deer's health a bite takes
+bite_lands = 0.6             # how often a bite lands
+bite_every = 8               # ticks between bites of one wolf
+afraid_for = 3               # hours a wolf runs from everybody after a blow
+company = 2                  # steps: a being with another one this close is left alone
+fire_reach = 4.0             # steps wolves keep away from a campfire
+shy = 4.0                    # steps they keep away from groups, and by day from everybody
+lifespan = 8                 # days, on average
+lifespan_differs = 0.25      # so much shorter or longer, at most (0.25 = 6 to 10 days); any length between is as likely
+grown_after = 32             # hours until a pup can have pups
+pup_every = 26               # hours between pups of one wolf, at least
+breed = 0.1                  # chance per hour of a pup after that, if there are deer enough
+come_back_after = 2.5        # days, on average, until others walk in over the edge of the world once they have died out and there is prey enough (0 = never)
+come_back = 2                # how many of them
+
+# The monster (see systems/monster.py): something huge that comes in over one edge of the world at dusk, crosses it and
+# leaves over the opposite one. It hunts nobody, but breaks what stands in its way and strikes whoever comes too close.
+[monster]
+enabled = true
+first_day = 10               # on which day of the world it comes for the first time. With the [year] as it is, days 9 and 10 are the second summer
+every = 8                    # and so many days later again, each time: as long as the [year], so always in the same season (0 = only once)
+spread = 1                   # but up to so many days sooner or later, by chance anew each time: day 8, 9 or 10, then 16, 17 or 18 ... (0 = to the day)
+hour = 18                    # from this hour of the day on, within two hours; if it can't get in then, on the next evening
+apart = 8                    # cells from anybody where it comes in, less in small worlds
+walk = 10                    # cells per hour (for how fast Tonglings walk see [genes.speed])
+charge = 20                  # when it goes after somebody, backs away from a fire or makes off
+wades = 1.5                  # layers of water it walks through; deeper water it goes around
+climbs = 0.5                 # how much a layer up or down is worth to it, in cells of detour
+avoids_trees = 0.3           # and a tree in its way: it goes around a thicket, but not around every tree
+beside = 0.15                # chance, with each step, that it breaks a tree right beside its way as well
+wood_left = 0.5              # share of a broken tree's wood that lies there for anyone to take
+stumps_last = 5              # days until the stump of a broken tree is gone
+fire_reach = 4               # it never comes closer to a campfire or a wildfire than this
+waits = 3                    # hours it waits where fire blocks every way on, before it turns back
+reach = 3                    # cells: whoever is this close is struck, unless they stand right beside a fire
+strikes_every = 5            # ticks from one strike to the next
+blow_takes = 5               # ticks for which it stands still for it
+lands = 0.7                  # how often a blow lands
+fist = 2000.0                # energy lost by a blow of one fist; it strikes with one after the other
+claws = 3000.0               # by its claws, which it uses against several at once
+slam = 4000.0                # by both fists at once, for whoever has wounded it
+anger = 3                    # hours it goes after whoever has wounded it
+loses_sight = 9              # cells from which on it lets them go
+health = 20000.0             # damage it takes before it dies; a spear does about 2000 (see attack_damage and [spear]), bare hands nothing
+gives_up = 0.5               # share of its health below which it takes the shortest way out
+roar_reach = 20              # cells its roar is heard; it wakes whoever sleeps
+roar_takes = 8               # ticks for which it stands still for it
+roars_apart = 40             # ticks between two roars, at least, unless it comes in or fire stops it
+food = 30.0                  # meat on it, if anybody ever kills it
+rots_after = 5               # days until that is gone
+know = 0.33                  # share of the founders who have heard of it (at least one), on top of what else they know
+
+# Spears (see agents/spears.py): made of wood, thrown with `attack`, picked up again.
+[spear]
+wood = 1                     # pieces of wood for one
+max = 2                      # spears an agent can carry
+damage = 1.7                 # times what a bare hand does (attack_damage), thrown or not: one good hit kills a deer
+range = 5                    # steps from which one with a spear attacks
+falloff = 0.1                # of the chance to hit, lost with every step beyond the first (0.1 = 60% of it at 5 steps)
+on_beings = true             # false: spears work on deer only, not on beings
+lasts = 0                    # days until a spear left on the ground is gone (0 = it stays)
+
+# Bows (see agents/bows.py): made of wood. `attack` uses the bow where a spear can't be thrown any more. Arrows are lost once they are shot.
+[bow]
+wood = 2                     # pieces of wood for one
+arrow_wood = 1               # and for ...
+arrows = 3                   # ... so many arrows; the first ones come with the bow if there is wood for them
+carry_arrows = 9             # arrows an agent can carry; bows only one
+range = 10                   # steps from which one with a bow attacks; Mellows notice somebody from 8 by day ([deer] notice)
+damage = 1.0                 # times what a bare hand does (attack_damage): two good hits kill a Mellow, one with a spear
+falloff = 0.02               # of the chance to hit, lost with every step beyond the first (0.02 = 82% of it at 10 steps)
+on_beings = true             # false: arrows work on animals only, not on beings
+founders = 0.25              # share of the founders who know about bows, at least one
+start_arrows = 6             # those begin with a bow and so many arrows; 0 = without a bow
+on_monster = 0.2             # share of the damage they do to the monster: it strikes only from close by, and archers could kill it without danger
+
+# Rowboats (see agents/boats.py): each holds one being, with all it carries. They lie on water, deep or shallow, and anyone can take one.
+[boat]
+wood = 5                     # pieces of wood for one; it is built beside water
+deep_cells = 1               # so many cells of deep water that water has to lead to when one is built; 0: any water will do
+min_depth = 0.2              # layers of water it needs to float; if there is less, it lies aground until there is more
+wood_back = 0.8              # share of its wood one gets by taking it apart in shallow water; less, the more worn it is
+speed = 0.5                  # how fast one rows, compared with walking
+cost = 5.0                   # energy each cell of it takes
+lasts = 15.0                 # days until it falls apart; more wood mends it
+founders = 0.17              # share of the founders who know how to build one, at least one
+fetch = 8                    # steps: whoever is stopped by water takes one it has built itself from so far away, by itself; 0: it has to think of it
+at_start = true              # one of them has one to begin with, if there is deep water not too far away
+
+# Axes (see agents/axes.py): one fells a whole tree and gets all of its wood. Metal for them lies in reddish rock.
+[axe]
+founders = 0.5               # share of the founders who have one
+metal = 1                    # for making one
+wood = 1
+lasts = 25                   # trees until it is worn out
+carry_metal = 3              # pieces of metal one can carry
+
+# Pickaxes and stone (see agents/pickaxes.py): only with one can stone be broken out of bare rock. It is too hard to dig in.
+[pickaxe]
+founders = 0.34              # share of the founders who have one (0.34 = 2 of 6), those without an axe first
+metal = 1                    # for making one
+wood = 1
+lasts = 30                   # strokes until it is worn out
+cost = 30.0                  # energy per stroke; digging a cell of soil costs agents.dig_cost
+stone_per_layer = 2          # pieces of stone one gets with a stroke; the rock is a layer lower afterwards, down to ground.max_depth
+carry_stone = 4              # pieces somebody can carry
+
+# Clay pots (see agents/pots.py): food keeps longer in them.
+[pot]
+clay = 2                     # pieces of clay for one
+carry_clay = 4               # pieces somebody can carry
+clay_per_dig = 2             # pieces one gets out of a cell at a time
+takes = 2                    # hours beside a burning campfire until it is done
+room = 4.0                   # food that fits in: about two days for one
+carry = 1                    # pots somebody can carry
+keeps = 5.0                  # food keeps so many times as long in it
+quality_keeps = 1.0          # and in a master's pot so much longer still (1 = twice as long)
+
+# Food goes bad, a part of it all the time. Days until half of it is gone at 18 degrees C; 0 = it keeps for ever.
+[spoiling]
+enabled = true
+every = 20                   # ticks between two looks
+berries = 2.0
+mushrooms = 1.5
+fish = 1.5
+meat = 1.5
+fruit = 4.0
+roots = 8.0
+grain = 60.0
+per_degrees = 10.0           # so many degrees colder, it keeps twice as long
+frozen = 0.05                # and in the frost only this share goes bad of what would at 18 degrees
+
+# What the dead leave lies around them (see agents/belongings.py). Axes, spears and metal stay.
+[belongings]
+wood_lasts = 7.5             # days until it is gone if nobody takes it
+seeds_last = 7.5
+food_lasts = 2.5
+# What water does to things on the ground (systems/lying.py; what floats, sinks or burns stands in kinds.py).
+drifts = 1.0                 # cells per hour that wood, arrows, bows and spears drift where the water runs (0 = they stay)
+wet_food = 4.0               # so many times as fast food goes bad in shallow water
+seeds_drown = 12             # hours after which seeds in it are gone
+
+# Skills (see skills.py): every agent can do everything and gets better by doing it.
+[skills]
+practice = 0.06              # share of the gap to mastery closed by each use (x talent)
+fade = 0.144                 # share lost per day, so unused skills go
+watching = 0.2               # what those close by learn from watching, compared with doing it
+watch_distance = 5           # steps
+seeds = 3                    # planting: seeds put into the ground at once ...
+seeds_bonus = 3              # ... and how many more a master plants
+sprout = 0.5                 # share of the seeds that come up ...
+sprout_bonus = 0.45          # ... and how much a master adds
+care = 0.6                   # how well a beginner sows (0..1, a master reaches 1; see tended_* in [plants])
+take_bonus = 1.0             # a master takes this much more at once (1 = twice as much)
+attack_bonus = 0.25          # added to attack_chance for a master
+hunt_chance = 0.5            # how often a beginner's blow at a deer lands ...
+hunt_bonus = 0.4             # ... and how much a master adds; a master also gets closer ([deer] notice_hunter)
+fish_chance = 0.5            # a beginner's chance to catch something in water full of fish ...
+fish_bonus = 0.45            # ... and how much a master adds
+pot_chance = 0.67            # how many of a beginner's pots hold in the fire ...
+pot_bonus = 0.3              # ... and how much a master adds
+steal_bonus = 0.45           # added to steal_chance for a master; a master is also seen less often
+dig_length = 3               # cells a beginner digs at once ...
+dig_bonus = 3                # ... and how many more a master
+build_bonus = 1.0            # each piece of wood goes this much further for a master (1 = twice as far)
+
+[genes.speed]                # cells per hour
+mean = 20
+spread = 0.25
+min = 15
+max = 25
+
+[genes.sight]                # cells
+mean = 18
+spread = 0.3
+min = 14
+max = 22
+
+[genes.strength]             # how hard an agent hits (1 = attack_damage); a strong body costs more to run
+mean = 1.0
+spread = 0.3
+min = 0.3
+max = 3.0
+
+[genes.capacity]             # food units carried
+mean = 3.0
+spread = 0.2
+min = 0.5
+max = 10.0
+
+[genes.lifespan]             # days
+mean = 12
+spread = 0.17
+min = 8
+max = 16
+
+[genes.temperature]          # how erratic the mind is (model sampling temperature)
+mean = 0.8
+spread = 0.25
+min = 0.05
+max = 1.6
+
+[genes.memory]               # recent results and heard speech kept in working memory
+mean = 55
+spread = 0.3
+min = 10
+max = 100
+
+[genes.patience]             # hours an agent stays idle after choosing to wait, if nothing happens
+mean = 5
+spread = 0.5
+min = 2.5
+max = 7.5
+
+# Talents: how fast an agent learns each skill (1 = average). Hidden and inherited.
+[genes.talent_plant]
+mean = 1.0
+spread = 0.4
+min = 0.1
+max = 4.0
+
+[genes.talent_take]
+mean = 1.0
+spread = 0.4
+min = 0.1
+max = 4.0
+
+[genes.talent_attack]
+mean = 1.0
+spread = 0.4
+min = 0.1
+max = 4.0
+
+[genes.talent_steal]
+mean = 1.0
+spread = 0.4
+min = 0.1
+max = 4.0
+
+[genes.talent_fish]
+mean = 1.0
+spread = 0.4
+min = 0.1
+max = 4.0
+
+[genes.talent_dig]
+mean = 1.0
+spread = 0.4
+min = 0.1
+max = 4.0
+
+[genes.talent_build]
+mean = 1.0
+spread = 0.4
+min = 0.1
+max = 4.0
+
+[genes.talent_hunt]
+mean = 1.0
+spread = 0.4
+min = 0.1
+max = 4.0
+
+# Looks: shape and colour. They mean nothing: they cost nothing, bring nothing, and no rule reads them.
+# Founders have any value between min and max; mean is what an agent without the gene looks like.
+[genes.shape_top]            # -1 = widest at the bottom (a pear), 1 = at the top (an upside-down pear)
+look = true
+mean = 0.0
+min = -1.0
+max = 1.0
+
+[genes.shape_waist]          # -1 = a belly, 1 = a waist (a butternut)
+look = true
+mean = 0.0
+min = -1.0
+max = 1.0
+
+[genes.shape_corner]         # -1 = pointed, 1 = boxy
+look = true
+mean = 0.0
+min = -1.0
+max = 1.0
+
+[genes.shape_slender]        # -1 = short and wide, 1 = tall and slender
+look = true
+mean = 0.0
+min = -1.0
+max = 1.0
+
+[genes.fur_hue]              # once around the circle of colours: 0 = red, 0.33 = green, 0.67 = blue
+look = true
+circle = true
+mean = 0.06
+min = 0.0
+max = 1.0
+
+[genes.fur_light]            # 0 = the darkest fur there is, 1 = the palest
+look = true
+mean = 0.5
+min = 0.0
+max = 1.0
+
+[genes.talent_pottery]
+mean = 1.0
+spread = 0.4
+min = 0.1
+max = 4.0
+
+# The chronicler: a separate model call that summarises what the agents did, said and
+# tried, for the researcher. Uses the agents' model server; doesn't affect the world.
+[chronicle]                  # reports are written when somebody asks for one
+model = ""                   # who writes them if one doesn't choose in the panel: a name from [[minds.models]], or "" for the first local one
+temperature = 0.3
+timeout = 120                # seconds
+max_chars = 12000            # log text sent per report (the model's context per slot is limited)
+max_chars_paid = 60000       # and to a paid model, which can take in more: about 20,000 tokens
+thoughts_per_agent = 3
+
+# How the 3D view (frontend/) looks. It changes nothing in the world, and a save never brings its own.
+# Read anew whenever the page is loaded: change it, then reload the page.
+[view]
+debug_button = true          # whether the bar has the button for the Debug panel (and the key F): true or false
+see_through = true           # whether trees have a dithered hole where somebody is behind them. false: they show an outline, as everything else does: rock, slopes, walls, shelters and clouds
+grass = 120                  # tufts per cell of lush meadow (0 = none)
+grass_height = 0.30          # of the tallest ones, in cells; a creature is about 1 tall
+grass_noise = 0.25           # pixels in other shades on the ground under the grass, and on bare soil: how much lighter and darker, 0 to 1 (0 = none)
+grass_hue = 0.65             # and how far they go to yellow-green and blue-green (on soil to ochre and russet), 0 to 1 (0 = not at all)
+grass_grain = 0.015          # size of one of them, in cells, seen close by; from afar they are as large as a pixel
+grass_share = 1.0            # how many of all of them differ, 0 to 1
+grass_clumps = 0.75          # 0 evenly strewn, 1 in patches with plain ground between them
+steady_fps = 50              # below so many pictures a second, leaves, grass and light_haze are thinned out and bed_steps lowered, down to none; then slower_all_colours and slower_pixel_sizes follow, until it is fast enough again (0 = never)
+leaves = 100                 # leaves and needles for every cell squared of crown, 0 to 140 (0 = none); bushes have smaller, denser ones
+leaf_length = 0.30           # in cells
+border_fray = 0.5            # how far the borders between grass, sand, rock ... are frayed, in cells (0 = straight)
+border_size = 0.5            # size of the tongues and bays, in cells
+border_grain = 0.5           # how much of it are single grains, 0 to 1
+gusts = 0.75                 # how much stronger the wind is in a gust, 0 to 2 (0 = it blows evenly)
+gust_size = 8                # in cells; where gusts go and how fast comes from the wind of the world
+insects = 4                  # butterflies and bugs by day, fireflies at night: of each so many for every hundred cells, 0 to 20
+night_eyes = 0.2             # pairs of orange eyes that look out of the woods on spring and summer nights: at most so many for every hundred cells, 0 (none) to 5
+bank_grass = 0.25            # how densely high grass grows along the water, 0 (none) to 1; only for show, as the bushes there
+bank_bushes = 0.35           # and small bushes
+frogs = 0.15                 # frogs that sit by the water in spring and summer: so many for every cell of bank, 0 (none) to 1; only for show
+water_lilies = 0.35          # leaves of water lilies on open, quiet water, where all eight cells around are water too: how much of it has some, 0 (none) to 1; only for show
+fish = 15                    # small fish for every hundred cells of water, 0 to 60; only for show, those that can be caught are under [fish]
+flames = 0.8                 # how large the flames of a wildfire are, 0 to 3; what burns is up to the simulation
+smoke = 0.5                  # how much smoke it makes, 0 to 1.5
+wildfire_sparks = 3.0        # glowing sparks that whirl up from it, 0 to 3
+campfire_sparks = 1.0        # and from campfires, 0 to 3
+spark_trails = 0.07          # how long a trail each draws, as in a long exposure: seconds, 0.03 to 1
+spark_life = 1.0             # seconds a spark glows, on average, 0.3 to 8: the longer, the higher it flies
+burning_tonglings = 1.1      # how large the flames on a Tongling that is on fire are, 0 to 2 (0 = one sees nothing of it)
+lightning_sparks = 1.4       # blue and white sparks where lightning hits the ground, 0 to 3
+splash_drops = 1.0           # drops that fly where a Tongling hops through shallow water, 0 (none) to 3
+splash_height = 0.75         # how high they fly, 0 to 3
+splash_size = 1.0            # how large they are, 0 to 3
+splash_rings = 0.75          # how wide the rings around its feet get, 0 (none) to 2
+lightning_spark_life = 2.0   # seconds until the last of them is out, 0.3 to 6
+lightning_spark_glow = 0.1   # how strongly they and the ground around them glow, 0 to 3
+lightning_glow = 3.0         # and how strongly the bolt does, 0 to 3
+snow_height = 0.25           # how high deep snow lies, in cells, 0 to 0.8 (0 = none is shown)
+snow_cling = 1.0             # how much of it stays on trees, rocks and roofs, 0 to 1
+snow_glitter = 0.35          # crystals that light up slowly in the sun, 0 to 1
+blown_snow = 1.0             # a veil of snow that a wind blows over the ground, 0 (none) to 1
+blown_snow_height = 0.25     # how high it reaches in a gust, in cells
+blown_snow_length = 5.0      # how long its ribbons are, in cells
+blown_snow_speed = 0.6       # how fast it is, 1 as the wind
+blown_snow_shadow = 0.5      # how dark its shadow is, 0 to 1
+blown_snow_often = 0.1       # it comes in squalls: the share of the time in which it blows at a place, 0 (never) to 1 (always)
+blown_snow_squall = 10.0     # how large a squall is, in cells: the larger, the longer it lasts and the longer it is calm afterwards
+blown_sand = 1.0             # the same with sand, over dry and bare sand: how dense, 0 (none) to 1
+blown_sand_height = 0.3      # how high it reaches in a gust, in cells
+blown_sand_length = 5.0      # how long its ribbons are, in cells
+blown_sand_speed = 0.7       # how fast it is, 1 as the wind
+blown_sand_shadow = 0.6      # how dark its shadow is, 0 to 1
+blown_sand_often = 0.3       # the share of the time in which it blows at a place, 0 (never) to 1 (always)
+blown_sand_squall = 10.0     # how large a squall is, in cells
+blown_sand_wet = 0.2         # how much of it still flies where the sand is wet, as on a shore or after rain, 0 (none) to 1 (as much as from dry sand)
+footprints = 0.75            # how deep one sinks in, as a share of the snow's height, 0 to 0.95
+footprints_last = 60.0       # seconds in which snowfall fills them; without any the wind takes 15 times as long (0 = they stay until it melts)
+burnt_texture = 0.6          # how clearly charcoal and ash show as a pattern on burnt ground, 0 to 1.5 (0 = one even tone)
+burnt_coarseness = 1.1       # how large the patches of that pattern are, 0.2 to 3
+burnt_soil = 0.5             # how much of burnt ground is brown soil with a texture like that of grass, 0 to 1; the rest is charcoal and ash
+rock_ruggedness = 2.0        # how far bare rock goes up and down, 0 to 3 (0 = flat)
+rock_facets = 4              # into how many pieces each edge of a facet of rock is split, 1 to 8: the more, the finer
+rock_slabs = 1.5             # how large its slabs are, in cells, 0.4 to 4
+rock_cracks = 0.0            # how clear the cracks between them are, 0 to 1
+rock_greys = 0.5             # how much their greys differ, 0 to 1
+pixel_size = 1.5             # edge of a pixel, 0.5 to 12 in halves (0 = smooth picture). On a Retina screen 1 is 2 of its pixels, 1.5 is 3 and 2 is 4
+colours = 2048               # how many there are: 16, 32, 64, 128, 256, 512, 1024 or 2048 (0 = all). Up to 1024, nights have few colours; with 2048 they are as fine as days
+slower_all_colours = true    # if thinning out isn't enough for steady_fps: all colours, so that none has to be looked up (false = never). Fewer colours wouldn't be faster
+slower_pixel_sizes = [2.0, 2.5]  # and then pixels of this size, one after the other ([] = never)
+dithering = 8                # width of the pattern that mixes them: 2, 4 or 8 (0 = none)
+closest_zoom = 100           # screen pixels per cell as close up as one can get
+world_rises = 1.0            # seconds in which a new world springs open, with a pop and the music of a birth (pop_volume, birth_volume); 1.0 is right for it, 0 = off: it is there at once
+world_wiggle = 1.0           # how much it wobbles, 0 to 2
+hollows = 1.0                # how much darker it is where the land hides the sky: in hollows, at the foot of cliffs, in gorges; 0 = not at all, to 1
+hollows_trees = 0.9          # how much of that there is under trees and in woods, 0 to 1
+hollows_sun = 0.5            # how much the sunlight is dimmed there as well, 0 (only the light from the sky) to 1
+visit_births = 3.5           # seconds the camera stays when it goes to see a birth, before it returns to where it was, 0 to 20 (0 = it doesn't go)
+visit_deaths = 4.0           # the same for a death: it falls once the camera is there
+visit_lightning = 3.0        # and for lightning
+life_effects = 1.0           # sparks when somebody is born or you step into the world, and leaves that drift away when somebody dies, with their sounds: 1 as they were made, 0 none, up to 3
+leave_whirl = 1.3            # seconds in which your own Tongling leaves the world, in a whirl that sweeps up sparks and grass (life_effects says how many); 0 = it only shrinks away
+birds = 4.0                  # flocks of small birds that fly across in a minute, on average, 0 to 20; only by day and when it is dry, and only for show
+cloud_height = 7.0           # cells above the highest ground
+cloud_thickness = 8.0        # cells from the bottom of the clouds to the top of the highest, 1 to 30: over a large world, thin ones look flat
+distance_haze = 0.5          # how much what is far away fades into a slate blue, 0 to 1
+shadow_softness = 0.3        # of the shadow around the world, 0 to 1.5 (0 = cut out with scissors)
+fog = 0.35                    # mist over water and in hollows where the air is damp, 0 to 1.5 (0 = none)
+fog_height = 1.5             # cells it rises above the ground at most
+fog_share = 0.25             # how much of the land banks of fog pass over at a time, 0 to 1
+fog_bank = 40                # how large such a bank is, in cells
+twilight = 0.8               # how strongly sunrise and sunset colour everything, 0 to 1 (0 = hardly)
+twilight_hours = 2.5         # how long each of them lasts, 1 to 4
+twilight_low = 0.7           # how low the sun gets then, 0 to 1: the lower, the longer the shadows (0 = as high as at noon)
+light_haze = 0.5             # thin haze that glows in the low sun and shows the shadows in it: how dense, 0 (none) to 2. If pictures come too slowly (steady_fps), there is less of it or none
+light_haze_height = 0.7      # how high it reaches, in cells above the ground: up there it is about a third as dense, 0.3 to 5
+light_haze_day = 0.0         # how much of it there is by day as well, 0 (only at sunrise and sunset) to 1
+light_haze_ahead = 0.5       # how much brighter it is when one looks towards the sun, 0 to 1
+night_darkness = 1.0         # how much darker nights are, 0 to 1; days stay the same
+night_paleness = 0.7         # how much colours fade at night where no fire or lightning shines, 0 to 1
+night_bloom = 0.1            # soft glow around what is bright, at night only, 0 to 1.5 (0 = none)
+bloom_threshold = 0.75       # how bright something must be on the screen to glow, 0 to 1
+fur_variation = 1.0          # how much those without colour genes (you, for one) differ in hue and lightness (0 = all alike, 2 = twice as much)
+legs = 0.12                  # how long the feet of the creatures are, in shares of their size, 0 to 0.45 (0 = none)
+leg_width = 0.20             # and how wide
+waddle = 1.0                 # how far they lean from side to side as they hop, 0 to 3
+newborn_size = 0.4           # how large a newborn is next to a grown one, 0.3 to 1; it grows until life.adult_share
+old_age = 1.5                # how much one sees of old age, from life.looks_old on: pale, bent, withered leaves, 0 to 1.5
+size_variation = 1.0         # how much larger the strong are and how much smaller the weak, 0 to 2
+skeleton = 0.5               # a dead agent is only bones after this share of life.corpse_lasts, 0 to 1 (1 = never)
+water_shine = 0.45           # how much of the sky the water reflects, 0 to 1
+water_variety = 1.0          # how irregular its waves are, 0 to 1 (0 = two regular ones, which show as a pattern on large lakes)
+water_roughness = 1.0        # how rough the water is, 0 to 2.5: the more, the more light and dark patches (0 = flat)
+water_wave_size = 1.0        # how large those patches are, 0.4 to 3
+water_gusts = 1.0            # how much calm and ruffled places differ, 0 to 1.75 (0 = the same everywhere)
+shore_strength = 1.0         # a bright seam where water meets land: how strong, 0 to 1 (0 = none)
+shore_width = 0.75           # how wide it is, in cells, 0 to 1.5
+shore_white = 0.25           # its colour, from light blue (0) to white (1)
+shore_softness = 1.0         # how softly it fades into the water, 0 to 1 (0 = a clear edge)
+shore_waves = 0.35           # how much it washes in and out, and how clear the thin lines that run to the shore are, 0 to 1
+shore_uneven = 0.35          # how unevenly wide it is, 0 to 1
+water_clear = 0.5            # how clear shallow water is, 0 to 1 (0 = not at all, and nothing of the following is seen)
+bed_stones = 0.35            # how much of its bed is covered with stones, 0 to 1; the rest is sand
+bed_size = 1.3               # how large they are, 0.3 to 4
+bed_depth = 0.4              # how far they stand out of the sand, in cells, 0 to 0.6 (parallax occlusion mapping)
+bed_steps = 4                # in how many steps the graphics card looks for them, 0 to 96: the more, the more exact and the slower (0 = flat); fewer if there are less than steady_fps pictures a second
+bed_bend = 1.5               # how much the waves bend what one sees of the bed, 0 to 2
+bed_light = 0.35             # how bright the ripples of light on it are, 0 to 1
+water_rocks = 0.25           # how many real rocks lie in shallow water, 0 to 1
+speech_gap = 0.4             # seconds between two Tonglings who speak at the same moment: their bubbles and voices come one after another, 0 to 3 (0 = all at once). If many wait, it gets shorter; calls for help don't wait
+voice_pitch = 8              # the bleep of whoever says something: so many semitones above 660 Hz, for a middling one
+voice_differences = 1.0      # how much voices differ, 0 to 2 (0 = all alike)
+voice_length = 1.25           # times as long as meant; one lasts between a tenth and a third of a second
+voice_swing = 0.1            # how far the pitch moves within a bleep, 0 to 4 (0 = it stays)
+voice_vibrato = 0.4          # how strongly the pitch trembles, as in singing, in semitones up and down, 0 to 2 (0 = it doesn't)
+voice_softness = 0.1         # 0 as sharp as an old game console, 1 like a flute
+voice_volume = 0.5           # 0 to 1
+music_volume = 0.05          # of the music in the background, 0 to 1 (0 = none); it fades out at dusk and comes back in the morning
+stream_volume = 0.0125       # of running water, 0 to 1; only from close by
+campfire_volume = 0.03       # of the campfires one sees, 0 to 1
+wildfire_volume = 0.3        # of a large wildfire, 0 to 1; a small one is fainter
+bird_volume = 0.02           # of the birds, 0 to 1; one hears them only while some fly by (birds)
+bird_rain = 0.1              # they stay away and are silent when it rains on more than this share of the land one sees, 0 to 1
+wind_volume = 0.02           # of strong wind, 0 to 1
+wind_above = 0.85            # wind is heard only above this strength; it mostly blows between 0.65 and 0.95 (wind_strength)
+winter_wind_volume = 0.015   # of the wind at night in the cold time of the year, when no cricket sings and no owl hoots, 0 to 1 (0 = none)
+cricket_volume = 0.005       # of the crickets on dry nights, 0 to 1
+owl_volume = 0.08            # of the owl that hoots now and then at night, where there are trees, 0 to 1
+button_volume = 0.0625       # when something in the interface goes on or off, 0 to 1
+hover_volume = 0.4          # the click when the mouse comes over a button, 0 to 1
+birth_volume = 0.2           # of the music of a birth and of your own arrival, 0 to 1; only if births are shown (life_effects), or a new world (world_rises)
+pop_volume = 0.35            # of the pop with which a new world springs open, 0 to 1
+leave_volume = 0.35          # of the pop played backwards when you leave the world in a whirl, 0 to 1
+roar_volume = 0.35           # of the roar of the monster, 0 to 1
+roar_pitch = 6               # how much higher it is than recorded, in semitones, -12 to 12 (12 = an octave higher, less than 0 = lower); it stays as long as it was
+rain_volume = 0.2            # of the rain over the land one sees, 0 to 1
+thunder_volume = 0.1         # 0 to 1, for strikes; flashes inside clouds are a little fainter
+thunder_depth = 0.5          # 0 a crackle to 1 a deep rumble
+thunder_distance = 0.0       # how much one hears of how far away it is: 0 always as if right here, 1 late and dull from the horizon
