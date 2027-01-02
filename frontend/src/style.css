@@ -200,8 +200,8 @@ a { color: inherit; }
 }
 
 .problem p { margin: 0; }
-/* Somebody hops on its upper edge. */
-.problem .hops { position: absolute; left: 50%; bottom: calc(100% + 1px); width: 120px; height: 84px; transform: translateX(-50%); image-rendering: pixelated; cursor: default; }
+/* Somebody hops on its upper edge: 36 by 56 pixels, one and a half times as large. */
+.problem .hops { position: absolute; left: 50%; bottom: calc(100% + 2px); width: 54px; height: 84px; transform: translateX(-50%); image-rendering: pixelated; cursor: default; }
 
 :is(.speed, .debug, .summon, .thinks-with) select {
   font: inherit; color: inherit; padding: 5px 24px 5px 12px; border: 1px solid var(--line); cursor: pointer; appearance: none;

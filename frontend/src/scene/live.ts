@@ -1198,7 +1198,9 @@ export class Live implements Listener {
   }
 
   problem(text: string | null): void {
-    this.say({ problem: text, ...(text ? { loading: null } : {}) });
+    // Connected, but the world is yet to come: without a word in between, or what one sees while waiting would be gone for a blink.
+    const loading = text ? null : this.news.loading ?? (this.block ? null : "Getting the world ready…");
+    this.say({ problem: text, loading });
   }
 
   /** The hour glides after the simulation's, which comes in jumps. */
