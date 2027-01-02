@@ -146,6 +146,26 @@ def test_a_lesson_goes_on_while_they_talk_and_eat_and_both_are_told():
     assert b.knows == ["fire"]
 
 
+def test_a_lesson_stands_still_while_one_is_further_away_and_is_over_out_of_hearing():
+    w, e, a, b = lesson(bob=17)
+    decide(w, e, a, 10, action="teach", target="Bob", text="fire")
+    said = lambda x: " ".join(perceive(w, x)[0]["self"]["situation"])
+    shown = lambda: {s["id"]: (s["state"], "teaches" in s) for s in agents_summary(w)}
+    heard, near = b.lessons["fire"], b.x
+    assert shown() == {"Ann": ("teaching", True), "Bob": ("learning", False)} and "stands still" not in said(a) + said(b)
+    b.x = a.x + 6
+    e.step()
+    assert b.lessons["fire"] == heard and a.plan["away"] == 1  # nothing gets across
+    assert shown()["Ann"] == ("waiting", False) and shown()["Bob"][0] != "learning" and agent_detail(w, "Bob")["lesson"]["still"]
+    assert "stands still: Bob is 6 steps away" in said(a) and "stands still: Ann is 6 steps away" in said(b)
+    b.x = near
+    e.step()
+    assert b.lessons["fire"] == heard + 1 and shown()["Ann"] == ("teaching", True)
+    b.x = a.x + int(w.cfg["agents"]["hearing"]) + 1
+    e.step()
+    assert a.plan is None and "Bob has gone away" in a.results[-1] and b.lessons["fire"] == heard + 1
+
+
 def test_a_broken_off_lesson_goes_on_with_somebody_else():
     w, e, a, b = lesson(bob=17)
     c = w.agents["Cid"] = being("Cid", x=16, y=17, knows=["fire"])
@@ -162,7 +182,7 @@ def test_a_broken_off_lesson_goes_on_with_somebody_else():
 def test_who_walks_off_or_falls_asleep_ends_it():
     w, e, a, b = lesson(bob=17)
     decide(w, e, a, 10, action="teach", target="Bob", text="fire")
-    b.x = 25
+    b.x = 22
     for _ in range(8):
         e.step()
     assert a.plan  # it may fetch something to eat

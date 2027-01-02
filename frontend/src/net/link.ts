@@ -124,9 +124,9 @@ export interface Details {
   /** `reasoning`: what the model wrote before it decided, if it is one that tells. */
   thoughts?: { tick: number; text: string; reasoning?: string; /** What was at stake then. */ stake?: string }[];
   action: { action?: string; target?: string; text?: string; what?: string; give?: string; want?: string } | null;
-  plan: { kind?: string; /** Of a lesson it gives: whom, and about what. */ agent?: string; chapter?: string } | null;
+  plan: { kind?: string; /** Of a lesson it gives: whom, about what, and for how many ticks it has stood still, as the other one is too far away. */ agent?: string; chapter?: string; away?: number } | null;
   /** What it is being taught right now; not from older versions. */
-  lesson?: { from: string; chapter: string };
+  lesson?: { from: string; chapter: string; /** One of them is too far away. */ still?: boolean };
   memory: string[];
   notebook: { day: number; text: string }[];
   /** `fond`: how it feels about that one, if it does. */

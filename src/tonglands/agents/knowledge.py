@@ -648,7 +648,21 @@ def begin_lesson(world, engine, teacher, pupil, chapter: str) -> str | None:
 
 
 REACH = 3  # steps between the two
-PATIENCE = 12  # ticks one may be further away, to fetch something to eat
+PATIENCE = 12  # ticks one may be further away, to fetch something to eat; meanwhile the lesson stands still
+
+
+def hears(cfg: dict) -> int:
+    """Steps at which a lesson is over at once: nobody hears the other one any more."""
+    return max(REACH, int(cfg["agents"]["hearing"]))
+
+
+def _apart(world, one, other) -> int:
+    return steps(*wrap_delta(world, one.x, one.y, other.x, other.y))
+
+
+def stands_still(teacher) -> bool:
+    """Whether the lesson somebody gives waits for one of the two to come back."""
+    return bool(teacher.plan and teacher.plan["kind"] == "teach" and teacher.plan.get("away"))
 
 
 def teach_on(world, engine, teacher) -> str | None:
@@ -664,9 +678,9 @@ def teach_on(world, engine, teacher) -> str | None:
         return f"{pupil.id} knows about {chapter} now"
     if pupil.is_sleeping(world.tick):
         return _break_off(world, teacher, pupil, "has fallen asleep")
-    if steps(*wrap_delta(world, teacher.x, teacher.y, pupil.x, pupil.y)) > REACH:
+    if (apart := _apart(world, teacher, pupil)) > REACH:
         plan["away"] += 1
-        return _break_off(world, teacher, pupil, "has gone away") if plan["away"] > PATIENCE else None
+        return _break_off(world, teacher, pupil, "has gone away") if plan["away"] > PATIENCE or apart > hears(world.cfg) else None
     plan["away"] = 0
     pupil.lessons[chapter] = pupil.lessons.get(chapter, 0) + 1
     teacher.used[chapter] = world.tick
@@ -703,14 +717,22 @@ def _end_lesson(world, engine, teacher, pupil, chapter: str) -> str:
     return f"you have taught {pupil.id} about {chapter}"
 
 
+def _still(world, teacher, other) -> str:
+    """Behind what is said of a lesson, to the one who isn't `other`."""
+    if not stands_still(teacher):
+        return ""
+    apart = _apart(world, teacher, world.agents[teacher.plan["agent"]])
+    return f". Right now it stands still: {other.id} is {apart} steps away"
+
+
 def lesson_facts(world, agent) -> list[str]:
     """For both of them, or they forget in the middle of it."""
     out = []
     if agent.plan and agent.plan["kind"] == "teach" and (pupil := world.agents.get(agent.plan["agent"])):
-        out.append(f"you are teaching {pupil.id} about {agent.plan['chapter']}: {so_far(world.cfg, pupil, agent.plan['chapter'])} is done. It goes on by itself while you wait, talk or eat here, and stops if you do something else")
+        out.append(f"you are teaching {pupil.id} about {agent.plan['chapter']}: {so_far(world.cfg, pupil, agent.plan['chapter'])} is done. It goes on by itself while you wait, talk or eat here, and stops if you do something else{_still(world, agent, pupil)}")
     if teacher := teacher_of(world, agent):
         chapter = teacher.plan["chapter"]
-        out.append(f"{teacher.id} is teaching you about {chapter}: {so_far(world.cfg, agent, chapter)} is done. It goes on by itself while you wait, talk or eat within {REACH} steps of {teacher.id}")
+        out.append(f"{teacher.id} is teaching you about {chapter}: {so_far(world.cfg, agent, chapter)} is done. It goes on by itself while you wait, talk or eat within {REACH} steps of {teacher.id}, and is over if you are more than {hears(world.cfg)} steps away{_still(world, teacher, teacher)}")
     return out
 
 

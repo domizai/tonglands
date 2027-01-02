@@ -19,7 +19,7 @@ from . import things
 from .agents import character, hearts, models, pots, tiredness
 from .agents import sight
 from .agents.body import ability, appearance, build, figure, in_days, looks, not_yet, stage
-from .agents.knowledge import all_of, known, lesson_ticks, teacher_of
+from .agents.knowledge import all_of, known, lesson_ticks, stands_still, teacher_of
 from .agents.names import everybody
 from .agents.calls import standing
 from .agents.perception import thoughts_left
@@ -331,11 +331,13 @@ def _carries(agent) -> dict:
 def _state(world, a) -> str:
     """What it is doing, in a word or two. "Idle" says nothing: it may wait because it chose to, or have just done something."""
     state = a.state(world.tick)
+    if state == "teaching" and stands_still(a):
+        return "waiting"
     if state != "idle":
         return state
     if a.plan:
         return "making a pot"  # the only plan that body.py calls idle
-    if teacher_of(world, a):
+    if (teacher := teacher_of(world, a)) and not stands_still(teacher):
         return "learning"
     if (a.last_action or {}).get("action") == "wait":
         return "waiting"
@@ -345,12 +347,12 @@ def _state(world, a) -> str:
 def _lesson(world, a) -> dict | None:
     """What it is being taught right now, and by whom."""
     teacher = teacher_of(world, a) if a.alive else None
-    return {"from": teacher.id, "chapter": teacher.plan["chapter"]} if teacher else None
+    return {"from": teacher.id, "chapter": teacher.plan["chapter"], **({"still": True} if stands_still(teacher) else {})} if teacher else None
 
 
 def _teaches(world, a) -> dict | None:
-    """Whom it teaches, about what, and how much of that the other one has heard, 0 to 1."""
-    if not (a.alive and a.plan and a.plan["kind"] == "teach") or not (pupil := world.agents.get(a.plan["agent"])) or not pupil.alive:
+    """Whom it teaches, about what, and how much of that the other one has heard, 0 to 1. Nobody while the lesson stands still."""
+    if stands_still(a) or not (a.alive and a.plan and a.plan["kind"] == "teach") or not (pupil := world.agents.get(a.plan["agent"])) or not pupil.alive:
         return None
     chapter = a.plan["chapter"]
     return {"who": pupil.id, "about": chapter, "done": round(min(1.0, pupil.lessons.get(chapter, 0) / max(1, lesson_ticks(world.cfg))), 2)}

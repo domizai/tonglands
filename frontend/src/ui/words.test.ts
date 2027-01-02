@@ -38,6 +38,8 @@ test("what it does, without the ids of the simulation", () => {
   expect(does({ action: "move_to", target: "NE" }, { lesson, plan: { kind: "move" } })).toBe("walks north-east");
   expect(does({ action: "eat" }, { lesson, state: "sleeping" })).toBe("sleeps");
   expect(does({ action: "say", text: "Listen" }, { state: "teaching", plan: { kind: "teach", agent: "Wuki", chapter: "fire" } })).toBe("teaches Wuki about fire");
+  expect(does({ action: "teach" }, { state: "waiting", plan: { kind: "teach", agent: "Wuki", chapter: "fire", away: 3 } })).toBe("waits for Wuki, to go on teaching");
+  expect(does({ action: "wait" }, { lesson: { ...lesson, still: true } })).toBe("waits");
   expect(does({ action: "eat" }, { state: "sleeping" })).toBe("sleeps");
   expect(does({ action: "eat" }, { alive: false, cause: "starved" })).toBe("died: starved");
 });

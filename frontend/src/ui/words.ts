@@ -63,8 +63,9 @@ export function doing(d: Details): string {
   if (d.state === "sleeping") return "sleeps";
   if (d.plan?.kind === "pottery") return "makes a pot at the fire";
   // A lesson goes on by itself, whatever either of them has said meanwhile.
+  if (d.plan?.kind === "teach" && d.plan.agent && d.plan.away) return `waits for ${d.plan.agent}, to go on teaching`;
   if (d.plan?.kind === "teach" && d.plan.agent) return `teaches ${d.plan.agent}${d.plan.chapter ? ` about ${d.plan.chapter}` : ""}`;
-  if (d.lesson && !d.plan) return `learns about ${d.lesson.chapter} from ${d.lesson.from}`;
+  if (d.lesson && !d.lesson.still && !d.plan) return `learns about ${d.lesson.chapter} from ${d.lesson.from}`;
   const a = d.action;
   if (!a?.action) return "looks around";
   const to = a.target ? thing(a.target, d.target_is) : "";
