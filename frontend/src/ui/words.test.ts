@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import type { Details, Happening } from "../net/link";
 import { event, age, byDay, calendar, called, cannot, carrying, character, clock, dayOf, doing, learning, line, memory, named, number, places, readTime, runs, savedAt, skills, stretch, thoughts, told, when, seasonOf, unknown, knowing, reach } from "./words";
@@ -151,10 +152,11 @@ test("the calendar goes on when a tick gets longer: the page adds what the simul
 });
 
 test("a character is shown between two ends, with what it is told about itself", () => {
-  expect(character({ traits: { humour: 0.9, temper: 0.4 }, told: ["humour"] })).toEqual([
-    { name: "temper", low: "Calm", high: "Hot-tempered", at: 0.4, told: false }, { name: "humour", low: "Serious", high: "Playful", at: 0.9, told: true },
+  expect(character({ traits: { temper: 0.4, humour: 0.9, leadership: 0.03 }, told: ["leadership", "humour"] })).toEqual([
+    { is: "Follower", name: "leadership", at: 0.03 }, { is: "Playful", name: "humour", at: 0.9 },
   ]);
-  expect(character({})).toEqual([]);
+  expect(character({ traits: { temper: 0.4 }, told: [] })).toEqual([]); // nothing stands out
+  expect(character({})).toBeNull();
 });
 
 test("the places somebody knows: its own first, and as one says it of somebody else", () => {
@@ -227,4 +229,11 @@ test("how far it sees, talks and hears, in words", () => {
   expect(far(13, { state: "sleeping" })).toBe("Asleep: sees nothing, but a voice within 8 steps can wake it");
   expect(far(13, { alive: false })).toBeNull();
   expect(reach(being({ now: { sight: 13 } }), size)).toBeNull(); // an older version
+});
+
+test("there are words for every trait the simulation knows", () => {
+  const py = readFileSync("../src/tonglands/agents/character.py", "utf8");
+  const traits = [...py.slice(py.indexOf("TRAITS = {"), py.indexOf("\n}\n")).matchAll(/^ {4}"(\w+)": \(/gm)].map((m) => m[1]);
+  expect(traits.length).toBeGreaterThan(10);
+  expect(character({ traits: Object.fromEntries(traits.map((t) => [t, 0.9])), told: traits })!.map((t) => t.name)).toEqual(traits);
 });

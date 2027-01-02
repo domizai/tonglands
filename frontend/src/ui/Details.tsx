@@ -79,13 +79,17 @@ export function Details(props: Common & { about: About; visit: (x: number, y: nu
           )}
         </Show>
         <Long title="Its thoughts" kind="thoughts" items={thoughts(d())}>{(t) => <>{t.text} <Show when={t.tick !== undefined}><small>{when(t.tick!, props.dayTicks)}</small></Show><Show when={t.reasoning}>{(text) => <details class="reasoning"><summary>Reasoning{t.stake ? `, as ${t.stake}` : ""}</summary><p>{text()}</p></details>}</Show></>}</Long>
-        <Show when={character(d()).length}>
-          <h3>Character</h3>
-          <ul class="character">
-            <For each={character(d())} keyed={(t) => t.name}>
-              {(t) => <li class={t().told ? "told" : ""} title={`${capital(t().name)}: ${Math.round(t().at * 100)} of 100${t().told ? ". It is told this about itself" : ""}`}><span>{t().low}</span><i style={{ "--at": `${t().at * 100}%` }} /><span>{t().high}</span></li>}
-            </For>
-          </ul>
+        <Show when={character(d())}>
+          {(all) => (
+            <>
+              <h3>Character</h3>
+              <p class="character">
+                <For each={all()} keyed={(t) => t.name} fallback="Nothing stands out">
+                  {(t, i) => <span title={`${capital(t().name)}: ${Math.round(t().at * 100)} of 100`}>{i() ? `, ${t().is.toLowerCase()}` : t().is}</span>}
+                </For>
+              </p>
+            </>
+          )}
         </Show>
         <Long title="What it knows of others" items={d().bonds}>{(b) => <><Who id={b.id} colour={props.colour} go={props.go} /><Show when={b.fond}><i class="heart" title={b.fond === "loves" ? "Loves them" : "Is fond of them"}>{b.fond === "loves" ? "♥" : "♡"}</i></Show> {b.history}</>}</Long>
         <Long title="Places it knows" items={places(d())}>

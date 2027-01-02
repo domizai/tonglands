@@ -30,6 +30,7 @@ TRAITS = {
     "trust": ("you don't trust others easily: you doubt what they tell you, and wonder what they want when they are kind", "you believe what others tell you, and think well of everybody until they prove you wrong"),
     "warmth": ("you keep others at a distance, and it takes long until somebody means anything to you", "you take others to your heart quickly, and let them know that you like them"),
     "persistence": ("you soon tire of what takes long, and would rather begin something new", "what you have begun you finish, however long it takes"),
+    "leadership": ("you would rather go along with what others want than decide for them", "you like to take the lead: you say what should be done, and want others to come along"),
 }
 
 

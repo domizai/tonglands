@@ -46,6 +46,7 @@ SITUATIONS = {
     "pride": ("proud", "A neighbour says that it plants like a child, and offers to show it how."),
     "trust": ("trusting", "Somebody it has never met offers to look after its berries while it goes for wood."),
     "humour": ("playful", "A neighbour says that they have fallen into the lake with all their grain."),
+    "leadership": ("eager to lead the others", "It is with two neighbours. One of them asks what the three of them should do before night comes."),
 }
 
 
@@ -61,7 +62,7 @@ def scene(trait: str, level: float, seed: int = 5, **settings):
     me.traits = {**me.traits, trait: level}
     me.wake_reasons = []
     me.last_tokens = 2100  # as large as thoughts really are
-    w.agents = {a.id: a for a in ([me, you, third] if trait == "courage" else [me, you])}
+    w.agents = {a.id: a for a in ([me, you, third] if trait in ("courage", "leadership") else [me, you])}
     says = lambda words: apply_decision(w, e, you, {"thought": "", "action": "say", "text": f"@{ME} {words}"})
     if trait == "temper":
         me.places.append({"name": "my grain field", "x": 23, "y": 24, "kind": "field", "from": None, "tick": 100})
@@ -106,6 +107,8 @@ def scene(trait: str, level: float, seed: int = 5, **settings):
         says("Hello. You don't know me, but you can give me your berries. I look after them while you go and get wood, and then I give them back.")
     elif trait == "humour":
         says("I have just fallen into the lake with all my grain. Everything is wet, and so am I.")
+    elif trait == "leadership":
+        says(f"We have no shelter yet, and night will come. What shall we do, you, {THIRD} and I?")
     return w, me
 
 

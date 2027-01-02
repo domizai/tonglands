@@ -199,11 +199,17 @@ export const seasonOf = (day: number, days: number): string => ["winter", "sprin
 const ENDS: Record<string, [low: string, high: string]> = {
   temper: ["Calm", "Hot-tempered"], courage: ["Timid", "Brave"], generosity: ["Stingy", "Generous"], sociability: ["Loner", "Sociable"], curiosity: ["Set in its ways", "Curious"],
   forgiveness: ["Resentful", "Forgiving"], honesty: ["Dishonest", "Honest"], pride: ["Humble", "Proud"], humour: ["Serious", "Playful"], trust: ["Mistrustful", "Trusting"], persistence: ["Restless", "Persistent"], warmth: ["Reserved", "Warm-hearted"],
+  leadership: ["Follower", "Leader"],
 };
 
-/** Its character: where it stands between two ends, and whether it knows that of itself. */
-export const character = (d: Pick<Details, "traits" | "told">): { name: string; low: string; high: string; at: number; told: boolean }[] =>
-  Object.entries(ENDS).flatMap(([name, [low, high]]) => (d.traits?.[name] === undefined ? [] : [{ name, low, high, at: d.traits[name], told: d.told?.includes(name) ?? false }]));
+/** What stands out of its character, the strongest first: the same as it is told about itself. Null if the world tells nothing of it, as older ones do. */
+export const character = (d: Pick<Details, "traits" | "told">): { is: string; name: string; at: number }[] | null =>
+  d.traits && d.told
+    ? d.told.flatMap((name) => {
+        const [ends, at] = [ENDS[name], d.traits![name]];
+        return ends && at !== undefined ? [{ is: ends[at >= 0.5 ? 1 : 0], name, at }] : [];
+      })
+    : null;
 
 export function skills(d: Details): { name: string; level: number }[] {
   return Object.entries(d.skills)
