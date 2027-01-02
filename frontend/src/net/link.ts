@@ -260,6 +260,12 @@ export interface Happening {
 }
 
 /** Everybody is dead: how many there have been, and who was the last. */
+/** `said`: what the provider said, if it has refused. */
+export interface Stuck {
+  why: "spent" | "refused" | "no key" | "no provider" | "isn't listed";
+  said?: string;
+}
+
 export interface Ended {
   lived: number;
   last?: { agent: string; cause: string; tick: number };
@@ -275,6 +281,8 @@ export interface Status {
   running: boolean;
   /** Null as long as anybody lives, or where nobody ever has. */
   ended?: Ended | null;
+  /** The world has stopped by itself, as nobody can think any more. Not from older versions. */
+  stuck?: Stuck | null;
   waiting_for_minds: boolean;
   speed: number;
   /** How many ticks a day has right now, and how many to add before counting days. */

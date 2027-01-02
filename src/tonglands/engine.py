@@ -39,6 +39,8 @@ class Engine:
         self.early = None  # the first event of what was decided and done while the world stood still (agents/system.py)
         self._stocks = None  # (world, when, what was counted)
         self._peopled = None  # (world, whether anybody was alive when that was last looked at)
+        self.stuck = None  # why the world has stopped by itself: nobody can think any more (AgentRuntime.speechless)
+        self.without = False  # it is to go on all the same
 
     def reset(self, world) -> None:
         """Swap in a freshly generated world. Event ids keep counting up."""
@@ -53,6 +55,7 @@ class Engine:
         self.cases.clear()
         self.words.clear()
         self.early = None
+        self.stuck, self.without = None, False
 
     def emit(self, kind: str, **data) -> None:
         by = self.world.agents.get(data.get("agent"))
@@ -123,6 +126,8 @@ class Engine:
             "chronicle": self.chronicler.status() if self.chronicler else None,
             "running": self.running,
             "ended": self.ended(),
+            # Only as long as it is so: once the limit is raised, all it takes is to press Play.
+            "stuck": self.stuck if self.stuck and not self.running and self.runtime.speechless(self.world) else None,
             "speed": self.speed,
             "day_ticks": self.world.cfg["time"]["day_ticks"],
             "clock_shift": self.world.clock_shift,
@@ -188,6 +193,8 @@ class Engine:
                 await asyncio.sleep(0.005)
                 continue
             self.waiting = False
+            if self.look_for_minds():
+                continue
             now = time.perf_counter()
             interval = self.interval()
             if now < next_time:
@@ -219,6 +226,21 @@ class Engine:
         if not alive and self._peopled is not None and self._peopled[0] is self.world and self._peopled[1]:
             self.running = False
         self._peopled = (self.world, alive)
+
+    def look_for_minds(self) -> bool:
+        """Whether the world has to stop, as nobody can think any more: they would starve beside full bushes, and nobody would notice why."""
+        why = self.runtime.speechless(self.world) if self.runtime is not None else None
+        if why is None:
+            self.stuck, self.without = None, False
+        elif not self.without:
+            self.running, self.stuck = False, why
+        return self.stuck is not None
+
+    def play(self, without: bool = False) -> None:
+        """`without`: also if nobody can think."""
+        self.running, self.stuck, self.without = True, None, without
+        if self.runtime is not None:
+            self.runtime.try_again()
 
     def ended(self) -> dict | None:
         """How many have lived here and who was the last, once nobody is left; None as long as there is anybody, and where

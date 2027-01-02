@@ -332,6 +332,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 :is(.world, .connect) .confirm button.danger { background: var(--wrong); border-color: var(--wrong); color: var(--solid); }
 /* In the middle: nobody is left. */
 .panel.ending { left: 50%; top: 44%; transform: translate(-50%, -50%); width: 352px; max-width: calc(100% - 32px); }
+.panel.ending.stuck { z-index: 5; } /* it says why nothing moves any more: nothing may hide it */
 .ending p { margin: 0; line-height: 1.45; }
 .ending .ways { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .ending button.strong { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }

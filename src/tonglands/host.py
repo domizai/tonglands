@@ -767,7 +767,7 @@ def tell_later(host: Host, message: dict) -> None:
 def handle_control(engine: Engine, data: dict) -> None:
     action = data.get("action")
     if action == "play":
-        engine.running = True
+        engine.play(without=bool(data.get("without")))
     elif action == "pause":
         engine.running = False
     elif action == "step":

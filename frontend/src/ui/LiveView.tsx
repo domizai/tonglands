@@ -18,6 +18,7 @@ import { holding, keys } from "./keys";
 import { Connect, settled } from "./Connect";
 import { INSIDE } from "../net/inside";
 import { Sliders } from "./Icons";
+import { Stuck } from "./Stuck";
 import { Tip } from "./Tip";
 import { type Action, actionOf, hint, way } from "./shortcuts";
 import { Menu } from "./Menu";
@@ -254,6 +255,12 @@ export function LiveView(props: { mock?: Mock }) {
   const [past, setPast] = createSignal("");
   const ending = () => (!news().problem && !news().status?.running && !world() && which() !== past() && news().status?.ended) || null;
   const closeEnding = () => (live.pressed(false), setPast(untrack(which)));
+  /** Why nobody can think any more, unless that has been closed or one is where it can be changed. */
+  const halt = () => (news().status?.stuck ? `${news().worlds}, ${news().status!.tick}, ${news().status!.stuck!.why}` : "");
+  const [seen, setSeen] = createSignal("");
+  const remedy = () => (news().connections ? "connect" : "tuning");
+  const stuck = () => (!news().problem && !news().loading && (beside() !== remedy() || world()) && halt() !== seen() && news().status?.stuck) || null;
+  const closeStuck = () => (live.pressed(false), setSeen(untrack(halt)));
   /** The same world again, or another one of its size; it runs at once. */
   const beginAgain = (another: boolean) => {
     live.pressed(true);
@@ -312,7 +319,7 @@ export function LiveView(props: { mock?: Mock }) {
     // All but those that steer, which are held. Which key is for what: shortcuts.ts.
     const does: Record<Exclude<Action, "steer">, (key: string) => void> = {
       play: () => play(!live.running), left: turn(-1), right: turn(1),
-      escape: () => (live.asked ? live.closeMenu() : live.plans ? live.forget() : untrack(ending) ? closeEnding() : sets ? toggleSettings() : helps ? toggleHelp(false) : opened ? toggleWorld(false) : mine ? toggleYou(false) : live.looksAt ? live.lookAway() : read() && live.follows ? setRead((reads = false)) : live.stage.whole()), overview: () => live.stage.whole(),
+      escape: () => (live.asked ? live.closeMenu() : live.plans ? live.forget() : untrack(ending) ? closeEnding() : untrack(stuck) ? closeStuck() : sets ? toggleSettings() : helps ? toggleHelp(false) : opened ? toggleWorld(false) : mine ? toggleYou(false) : live.looksAt ? live.lookAway() : read() && live.follows ? setRead((reads = false)) : live.stage.whole()), overview: () => live.stage.whole(),
       status: toggleState, chat: toggleChat, chronicle: toggleChronicle, tuning: toggleTuning, debug: toggleDebug, world: turnWorld, you: () => toggleYou(),
       talk: () => live.walking && talk(), sound: toggleSound, bars: toggleBars, clouds: toggleClouds, pixels: toggle, guide: () => toggleHelp(), next: () => live.next(), keys: () => toggleKeys(),
     };
@@ -357,6 +364,7 @@ export function LiveView(props: { mock?: Mock }) {
   );
   const play = (on: boolean) => {
     if (on) setPast(untrack(which)); // it goes on without them
+    if (on) setSeen(""); // if it stops again at once, one is told again
     live.pressed(on);
     live.play(on);
   };
@@ -457,6 +465,9 @@ export function LiveView(props: { mock?: Mock }) {
             close={() => live.closeMenu()}
           />
         )}
+      </Show>
+      <Show when={stuck()}>
+        {(now) => <Stuck now={now()} limit={news().status?.minds?.limit ?? 0} does={{ change: () => toggleBeside(untrack(remedy)), without: () => (live.pressed(true), live.play(true, true)), close: closeStuck }} />}
       </Show>
       <Show when={!news().loading && ending()}>{(now) => <Ending now={now()} dayTicks={news().dayTicks} does={{ begin: beginAgain, watch: () => play(true), close: closeEnding }} />}</Show>
       <Show when={!news().problem && news().status && world()}>

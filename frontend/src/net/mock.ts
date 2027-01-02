@@ -8,7 +8,7 @@ import { cast, CHAPTERS, DAY, future, learned, made, NOW, past, reported, report
 /** full: three days with much to tell. new: a world that has just begun, with empty panels. offline: no simulation. */
 /** "night": as "full", but at ten in the evening. */
 /** "monster": the same at dusk, and the monster comes through. */
-export type Mock = "full" | "night" | "monster" | "new" | "over" | "offline";
+export type Mock = "full" | "night" | "monster" | "new" | "over" | "stuck" | "offline";
 const BEAT = 250; // ms
 /** Of the monster: for how many beats it roars first, and how many cells it walks in each after that. */
 const [ROARS, PACE] = [16, 0.2];
@@ -96,6 +96,7 @@ export class MockWorld implements Source {
     this.chronicle = { reports, writing: "", error: "", since: reports.at(-1)?.to_tick ?? tick, again: reports.at(-1)?.from_tick ?? null, models: [{ name: "Qwen", paid: false }, { name: "Haiku 5.5", paid: true }], model: "Qwen" };
     this.due = tick + future[0].after;
     this.status = { tick, time_of_day: (tick % DAY) / DAY, wind_dir: 0.6, wind_strength: 0.7, cloud_speed: 0.3, running: false, waiting_for_minds: false, speed: this.status?.speed ?? 0,
+      stuck: kind === "stuck" ? { why: "spent" } : null,
       ended: kind === "over" ? { lived: 11, last: { agent: "Momo", cause: "starved", tick: NOW - 1 } } : null,
       actual_speed: 1, tick_ms: 1.4, takes: 1.8, takes_of: 20, works_ms: 1.4, works_of: 100, overruns: 0, errors: 0, error: null, burning: 0, deer: 0, wolves: 0,
       climate: { raining: fresh ? 0 : 6.3, clouds: fresh ? 12 : 31.5, temp_min: 11.2, temp_max: 16.8, surface: 412, soil: 187, vapour: 96, cloud: 21 },

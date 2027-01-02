@@ -176,6 +176,7 @@ DENSE = 3.3  # characters a token has at least, on average: what is short enough
 LOOKS_AGAIN = 15.0  # seconds after which it is seen again whether a local model that was out is back
 TRIES_AGAIN, LONGEST = 60.0, 1800.0  # seconds after which one that fails is tried again: the first time, and at most
 HELD_FOR = 30.0  # seconds after which a local model is asked again how much it holds: it may have been started anew
+FOR_GOOD = ("spent", "refused", "no key", "no provider", "isn't listed")  # why somebody can't think that don't pass by themselves, the first to be told first
 REMOTE_AT_ONCE = 16  # questions to paid models; a local one has as many slots as it was started with
 
 
@@ -401,6 +402,29 @@ class AgentRuntime:
                 return "spent"
         line = self.line(agent.model)
         return line.state if time.monotonic() < line.until else None
+
+    def speechless(self, world) -> dict | None:
+        """Why nobody in this world can think any more, until somebody does something about it; None if anyone can, or if that passes by itself,
+        as when a server is busy. It is no news in a world in which nobody ever has."""
+        whys = []
+        for a in world.agents.values():
+            if a.alive and not a.human:
+                if (why := self._why_not(world, a)) in FOR_GOOD:
+                    whys.append((why, a.model))
+                elif not self.line(a.model).out:
+                    return None  # a model that is out, such as a local one that doesn't run, is no help to the others
+        if not whys or any(not self.is_out(world, m) and self.line(m["name"]).state != "refused" for m in models.to_give(world.cfg)):
+            return None  # nobody is left, all of them only wait for a server to come back, or another model is about to stand in
+        why, name = min(whys, key=lambda w: FOR_GOOD.index(w[0]))
+        if why not in ("spent", "refused") and not any(m.get("calls") for m in world.minds.values()):
+            return None
+        return {"why": why, **({"said": self.line(name).said} if why == "refused" and self.line(name).said else {})}
+
+    def try_again(self) -> None:
+        """Somebody wants it to go on: whoever has refused is asked once more."""
+        for line in self.lines.values():
+            if line.state == "refused":
+                line.begin_anew()
 
     def report(self, world) -> list[dict]:
         """How it goes with each model that is listed or that somebody has: for the viewer."""

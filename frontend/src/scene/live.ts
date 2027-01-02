@@ -1231,8 +1231,9 @@ export class Live implements Listener {
     return this.news.with !== null;
   }
 
-  play(on: boolean): void {
-    this.link.send({ type: "control", action: on ? "play" : "pause" });
+  /** `without`: also if nobody can think. */
+  play(on: boolean, without = false): void {
+    this.link.send({ type: "control", action: on ? "play" : "pause", ...(without ? { without } : {}) });
   }
 
   /** Goes to the next creature, or to the first one. */
