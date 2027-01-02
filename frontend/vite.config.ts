@@ -1,5 +1,6 @@
 import solid from "@solidjs/vite-plugin";
 import { defineConfig } from "vite";
+import { font } from "./tools/font.ts";
 import { world } from "./tools/world.ts";
 
 /** Another world than the usual one: TONGLANDS=127.0.0.1:8766 npm run dev */
@@ -10,7 +11,7 @@ const tonglands = process.env.TONGLANDS ?? "127.0.0.1:8765";
 export default defineConfig(({ mode }) => {
   const inside = mode === "browser";
   return {
-    plugins: [solid(), world()],
+    plugins: [solid(), world(), font()],
     server: {
       port: inside ? 5174 : 5173,
       strictPort: true,

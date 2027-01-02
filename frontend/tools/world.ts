@@ -15,10 +15,10 @@ const PYTHON = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_st
 /** Parts of the simulation that only a program of its own needs. */
 const NOT_THERE = ["server.py", "viewer.py", "bias.py", "compare.py", "persona.py"];
 /** What the finished page may do: load only its own files, and reach nobody but the providers of the models. So even if something foreign got
- *  into it, a key couldn't be sent anywhere else. Python needs "wasm-unsafe-eval"; styles that stand in the page are harmless. */
+ *  into it, a key couldn't be sent anywhere else. Python needs "wasm-unsafe-eval"; styles that stand in the page are harmless, and the font stands in the stylesheet (font.ts). */
 export const ONLY = [
   "default-src 'none'", "script-src 'self' blob: 'wasm-unsafe-eval'", "worker-src 'self' blob:", "connect-src 'self' https://api.anthropic.com https://api.openai.com",
-  "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self' blob:", "font-src 'self'", "base-uri 'none'", "form-action 'none'",
+  "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self' blob:", "font-src data:", "base-uri 'none'", "form-action 'none'",
 ].join("; ");
 const KINDS: Record<string, string> = { mjs: "text/javascript", json: "application/json", wasm: "application/wasm" };
 

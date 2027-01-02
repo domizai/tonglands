@@ -51,7 +51,8 @@
   --crier: #8c3420;
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath shape-rendering='crispEdges' d='M0 0h8v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1z' fill='%235f7367'/%3E%3C/svg%3E");
   color-scheme: light;
-  font: 14px/1.4 "Avenir Next", Avenir, system-ui, sans-serif;
+  font: 14px/1.4 Satoshi, "Avenir Next", Avenir, system-ui, sans-serif; /* Satoshi: tools/font.ts */
+  letter-spacing: 0.03rem;
   color: var(--ink);
   transition: --paper 1.6s, --solid 1.6s, --field 1.6s, --ink 1.6s, --on-ink 1.6s, --soft 1.6s, --ghost 1.6s, --line 1.6s, --rim 1.6s, --hover 1.6s, --track 1.6s, --track-over 1.6s, --accent 1.6s, --on 1.6s, --changed 1.6s, --tint 1.6s, --wrong 1.6s, --deep 1.6s, --bubble 1.6s, --edge-of 1.6s, --speaker 1.6s, --cry 1.6s, --crier 1.6s;
 }
@@ -87,6 +88,8 @@
 }
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }
 * { box-sizing: border-box; }
+:where(b, strong, h1, h2, h3) { font-weight: 900; }
+:where(button, input, select, textarea) { letter-spacing: inherit; }
 html, body, #app { margin: 0; height: 100%; overflow: hidden; }
 .view { position: fixed; inset: 0; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -101,7 +104,7 @@ aside {
   position: fixed; top: 16px; right: 16px; width: 252px; max-height: calc(100% - 32px); overflow: auto;
   padding: 16px 18px; background: var(--paper);
 }
-h1 { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
+h1 { margin: 0 0 6px; font-size: 18px; font-weight: 900; }
 fieldset { margin: 12px 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .buttons { margin-top: 12px; }
 legend { padding: 0; margin-bottom: 6px; color: var(--soft); font-size: 12px; width: 100%; }
@@ -147,7 +150,7 @@ a { color: inherit; }
 .bar .main { min-width: 74px; background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
 .bar .icon { display: grid; place-items: center; width: 34px; height: 31px; padding: 0; }
 .icon svg { display: block; fill: currentColor; shape-rendering: crispEdges; }
-.icon.ask { font-weight: 700; }
+.icon.ask { font-weight: 900; }
 .settings {
   position: absolute; right: 0; bottom: calc(100% + 10px); width: max-content; min-width: 220px; max-width: calc(100vw - 24px); padding: 14px 18px 12px; background: var(--solid);
   white-space: normal;
@@ -174,7 +177,7 @@ a { color: inherit; }
 /* The one to press first: a green light goes round it. */
 @property --turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .bar button.calls {
-  margin: -2px; border: 3px solid transparent; font-weight: 700;
+  margin: -2px; border: 3px solid transparent; font-weight: 900;
   background: linear-gradient(var(--field), var(--field)) padding-box, conic-gradient(from var(--turn), var(--glow-deep), var(--on) 25%, var(--glow) 45%, var(--on) 65%, var(--glow-deep)) border-box;
   animation: turn 2.4s linear infinite;
 }
@@ -182,7 +185,7 @@ a { color: inherit; }
 .bar .icon.calls { width: 38px; height: 35px; } /* with the light around it */
 @keyframes turn { to { --turn: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .bar button.calls { animation: none; } }
-.settings h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.settings h2 { margin: 0 0 6px; font-size: 18px; font-weight: 900; line-height: 1.25; }
 .settings label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 13px; cursor: pointer; }
 .settings .opens { display: flex; gap: 6px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .settings .opens button { flex: 1; }
@@ -218,7 +221,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .details .reaches .switch { flex: none; }
 .details .reaches small { display: block; color: var(--soft); font-size: 12px; }
 .panel header { position: relative; padding: 14px 44px 10px 18px; }
-.panel h2 { display: inline-block; margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.panel h2 { display: inline-block; margin: 0; font-size: 18px; font-weight: 900; line-height: 1.25; }
 .panel header p { margin: 2px 0 0; color: var(--soft); font-size: 12px; }
 .panel .close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; padding: 0; border-color: transparent; background: none; font-size: 18px; line-height: 1; }
 .panel .close:hover { border-color: var(--line); }
@@ -243,7 +246,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .panel dt { color: var(--soft); }
 .panel dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .fur { display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -2px; box-shadow: inset 0 0 0 1px var(--rim); }
-.who { padding: 0; border: 0; background: none; font-weight: 700; white-space: nowrap; }
+.who { padding: 0; border: 0; background: none; font-weight: 900; white-space: nowrap; }
 .panel h2 .who { font: inherit; }
 .who:hover { text-decoration: underline; text-underline-offset: 2px; }
 .who i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; box-shadow: inset 0 0 0 1px var(--rim); }
@@ -252,7 +255,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bar-of { height: 6px; background: var(--line); overflow: hidden; }
 .bar-of i { display: block; height: 100%; background: var(--ink); }
 .energy { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin-top: 4px; font-size: 13px; }
-.energy output { font-variant-numeric: tabular-nums; font-weight: 700; }
+.energy output { font-variant-numeric: tabular-nums; font-weight: 900; }
 .energy .bar-of, .energy small { grid-column: 1 / -1; }
 .skills li { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; padding: 3px 0; }
 .skills li + li { border: 0; }
@@ -269,9 +272,9 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bar button:has(.unread) { position: relative; }
 .unread { position: absolute; top: -4px; right: -1px; width: 9px; height: 9px; border: 2px solid var(--solid); box-sizing: content-box; background: var(--accent); }
 .facts-of { margin-top: 10px !important; }
-.panel h3.also { margin-top: 22px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.panel h3.also { margin-top: 22px; font-size: 15px; font-weight: 900; color: var(--ink); }
 .values { margin-top: 20px; }
-.values summary { font-size: 15px; font-weight: 700; cursor: pointer; }
+.values summary { font-size: 15px; font-weight: 900; cursor: pointer; }
 .value-list h3 { margin: 12px 0 0; }
 .panel .value-list dl { grid-template-columns: 90px 1fr; margin-top: 4px; gap: 3px 10px; font-variant-numeric: tabular-nums; }
 .value-list dd { white-space: pre-line; }
@@ -282,7 +285,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .compass { display: block; margin-left: -3px; }
 .compass path { fill: none; stroke: var(--ink); stroke-width: 2; }
 .compass text { fill: var(--soft); font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
-.compass text.north { fill: var(--ink); font-weight: 700; }
+.compass text.north { fill: var(--ink); font-weight: 900; }
 .arrow { margin: -3px 6px -4px 0; fill: none; stroke: var(--ink); stroke-width: 2; }
 /* What happened lately: a click takes one there. */
 .long.events { max-height: 264px; }
@@ -343,7 +346,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .panel.guide { width: 340px; }
 .guide details { border-top: 1px solid var(--line); }
 .guide details:first-child { border-top: 0; }
-.guide summary { padding: 9px 0; font-size: 14px; font-weight: 700; cursor: pointer; }
+.guide summary { padding: 9px 0; font-size: 14px; font-weight: 900; cursor: pointer; }
 .guide details:first-child summary { padding-top: 2px; }
 .guide details p { margin: 0 0 8px; font-size: 13px; line-height: 1.45; }
 .guide details > :last-child { margin-bottom: 12px; }
@@ -470,7 +473,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .search input { width: 100%; font: inherit; font-size: 13px; color: inherit; padding: 6px 10px; border: 1px solid var(--line); background: var(--field); }
 .tuning details { border-top: 1px solid var(--line); }
 .tuning details:first-child { border-top: 0; }
-.tuning summary { padding: 8px 0; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tuning summary { padding: 8px 0; font-size: 13px; font-weight: 900; cursor: pointer; }
 .tuning summary small { margin-left: 8px; font-weight: 400; }
 .tuning details[open] { padding-bottom: 10px; }
 .param { display: grid; grid-template-columns: 1fr auto 62px; gap: 2px 6px; align-items: center; padding: 4px 0; font-size: 13px; }
@@ -480,13 +483,13 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .param input[type="text"] { grid-column: 3; grid-row: 1; width: 100%; font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; color: var(--soft); padding: 2px 6px; border: 1px solid transparent; background: none; }
 .param input[type="text"]:hover { border-color: var(--line); }
 .param input[type="text"]:focus { border-color: var(--line); background: var(--field); color: var(--ink); }
-.param.changed span, .param.changed input[type="text"] { font-weight: 700; color: var(--ink); }
+.param.changed span, .param.changed input[type="text"] { font-weight: 900; color: var(--ink); }
 .param small { grid-column: 1 / -1; line-height: 1.35; padding-bottom: 6px; }
 .param input[type="range"] { grid-column: 1 / -1; --fill: var(--ink); width: 100%; margin: 0; }
 .param.changed input[type="range"] { --fill: var(--changed); }
 .pick { display: block; margin: 0 0 6px; padding: 4px 0 8px; border: 0; }
 .pick legend { margin: 0 0 3px; font-size: 13px; color: var(--ink); }
-.pick.changed legend { font-weight: 700; }
+.pick.changed legend { font-weight: 900; }
 .pick label { display: flex; gap: 7px; align-items: baseline; padding: 2px 0; font-size: 12px; line-height: 1.3; cursor: pointer; }
 .pick input { margin: 0; flex: none; transform: translateY(1px); }
 .speed { padding-bottom: 8px; }
@@ -500,7 +503,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .param:is(.summon, .deal) button:hover { border-color: var(--soft); background: var(--field); }
 .param:is(.summon, .deal) :is(button, select):disabled { opacity: 0.45; cursor: default; }
 .param:is(.summon, .deal) small { grid-column: 1 / -1; line-height: 1.35; }
-.param.hardness output { grid-column: 2 / -1; justify-self: end; font-weight: 700; }
+.param.hardness output { grid-column: 2 / -1; justify-self: end; font-weight: 900; }
 .hardness .ends { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 1px; font-size: 11px; color: var(--soft); }
 .hardness .ends i { font-style: normal; }
 .hardness .ends i:nth-child(2) { text-align: center; }
@@ -516,15 +519,15 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tuning code { display: block; margin-top: 2px; color: var(--ink); user-select: all; overflow-wrap: anywhere; }
 .panel.debug { left: 16px; }
 .panel.debug dl { margin-top: 0; grid-template-columns: auto 1fr; gap: 4px 12px; font-variant-numeric: tabular-nums; }
-.panel.debug dd { font-weight: 700; text-align: right; }
+.panel.debug dd { font-weight: 900; text-align: right; }
 .panel.debug dd.less { color: var(--changed); }
 .debug details { margin-top: 14px; border-top: 1px solid var(--line); }
-.debug summary { padding: 10px 0 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.debug summary { padding: 10px 0 6px; font-size: 13px; font-weight: 900; cursor: pointer; }
 .debug details p { margin: 10px 0; font-size: 11px; line-height: 1.4; color: var(--soft); }
 .debug .param { grid-template-columns: 1fr auto 56px; gap: 2px 8px; }
 .debug .param :is(output, select) { grid-column: 2; font-size: 12px; font-variant-numeric: tabular-nums; }
 .debug .param output { color: var(--soft); }
-.debug .param.changed output { font-weight: 700; color: var(--ink); }
+.debug .param.changed output { font-weight: 900; color: var(--ink); }
 .debug .param select { padding: 2px 24px 2px 9px; }
 .debug .param .force { grid-column: 3; grid-row: 1; width: auto; height: auto; padding: 1px 8px; border: 1px solid var(--line); font-size: 11px; line-height: 1.5; }
 .debug .param .force[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
@@ -538,9 +541,9 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chronicle button:disabled { opacity: 0.45; cursor: default; }
 .chronicle details { border-top: 1px solid var(--line); }
 .chronicle details[open] { padding-bottom: 12px; }
-.chronicle summary { padding: 9px 0; font-size: 12px; font-weight: 700; cursor: pointer; }
+.chronicle summary { padding: 9px 0; font-size: 12px; font-weight: 900; cursor: pointer; }
 .chronicle summary small { margin-left: 8px; font-weight: 400; }
-.chronicle h3 { margin: 12px 0 3px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.chronicle h3 { margin: 12px 0 3px; font-size: 13px; font-weight: 900; color: var(--ink); }
 .chronicle details p { margin: 0 0 7px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
 .chronicle p.point { position: relative; padding-left: 13px; }
 .chronicle p.point::before { content: ""; position: absolute; left: 1px; top: 8px; width: 4px; height: 4px; background: var(--soft); }
@@ -648,6 +651,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .slim .strip { gap: 9px; }
   .slim .left .bar-of { width: 48px; }
   .panel.you { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; transform: none; max-height: 60%; }
+  .panel.ending { left: 50% !important; right: auto !important; max-height: 80%; } /* in the middle, as it is moved back by half its width */
   .panel.debug { z-index: 3; }
   .panel.details { z-index: 1; background: var(--solid); }
   aside { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 42%; }
