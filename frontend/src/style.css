@@ -156,14 +156,18 @@ a { color: inherit; }
 /* Points at a button, like what a Tongling says. */
 .spot { position: relative; }
 .tip {
-  position: absolute; left: 50%; bottom: calc(100% + 24px); transform: translateX(-50%); display: flex; align-items: flex-start; width: 190px; background: var(--bubble); white-space: normal;
+  position: absolute; left: calc(50% + var(--aside, 0px)); bottom: calc(100% + 24px); transform: translateX(-50%); display: flex; align-items: flex-start; width: 190px; background: var(--bubble); white-space: normal;
   box-shadow: 0 -2px var(--edge), 0 2px var(--edge), -2px 0 var(--edge), 2px 0 var(--edge); --edge: var(--edge-of);
 }
 .tip .says { flex: 1; padding: 9px 0 10px 12px; border: 0; background: none; text-align: left; font-size: 13px; line-height: 1.35; }
 .tip .says b { display: block; color: var(--speaker); }
+.tip .press { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+/* The button that is meant, as it looks in the bar, only smaller. */
+.tip .mini { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 7px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font-size: 12px; font-style: normal; line-height: 1; }
+.tip .mini svg { display: block; margin: 0 -2px; fill: currentColor; shape-rendering: crispEdges; }
 .tip .close { width: 28px; height: 28px; padding: 0; border: 0; background: none; font-size: 16px; line-height: 1; }
-.tip::after { content: ""; position: absolute; top: 100%; left: calc(50% - 5px); width: 10px; height: 8px; background: var(--edge); clip-path: polygon(0 0, 100% 0, 100% 25%, 80% 25%, 80% 50%, 60% 50%, 60% 100%, 40% 100%, 40% 50%, 20% 50%, 20% 25%, 0 25%); }
-.tip::before { content: ""; position: absolute; z-index: 1; top: calc(100% - 1px); left: calc(50% - 3px); width: 6px; height: 5px; background: var(--bubble); clip-path: polygon(0 0, 100% 0, 100% 40%, 67% 40%, 67% 100%, 33% 100%, 33% 40%, 0 40%); }
+.tip::after { content: ""; position: absolute; top: 100%; left: calc(50% - 5px - var(--aside, 0px)); width: 10px; height: 8px; background: var(--edge); clip-path: polygon(0 0, 100% 0, 100% 25%, 80% 25%, 80% 50%, 60% 50%, 60% 100%, 40% 100%, 40% 50%, 20% 50%, 20% 25%, 0 25%); }
+.tip::before { content: ""; position: absolute; z-index: 1; top: calc(100% - 1px); left: calc(50% - 3px - var(--aside, 0px)); width: 6px; height: 5px; background: var(--bubble); clip-path: polygon(0 0, 100% 0, 100% 40%, 67% 40%, 67% 100%, 33% 100%, 33% 40%, 0 40%); }
 .tip.aside { left: auto; right: 6px; bottom: calc(100% + 16px); transform: none; }
 .tip.aside::after { left: auto; right: 16px; }
 .tip.aside::before { left: auto; right: 18px; }
@@ -175,6 +179,7 @@ a { color: inherit; }
   animation: turn 2.4s linear infinite;
 }
 .bar button.calls:is([aria-pressed="true"], :active) { background: var(--ink); border-color: var(--ink); animation: none; color: var(--on-ink); }
+.bar .icon.calls { width: 38px; height: 35px; } /* with the light around it */
 @keyframes turn { to { --turn: 360deg; } }
 @media (prefers-reduced-motion: reduce) { .bar button.calls { animation: none; } }
 .settings h2 { margin: 0 0 6px; font-size: 18px; font-weight: 700; line-height: 1.25; }
@@ -631,6 +636,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 1040px) {
   .bar { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 24px); }
   .panel { max-height: calc(100% - 146px); }
+  .tip.aside::before, .tip.aside::after { display: none; } /* the button is in the last row, and it would point at another one */
   .panel.you { bottom: 122px; }
 }
 

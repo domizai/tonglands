@@ -7,6 +7,11 @@ export const Down = () => (
   </svg>
 );
 
+/** Two sliders: the settings. */
+export const Sliders = (props: { size?: number; /** Said where nothing else says what it is. */ label?: string }) => (
+  <svg viewBox="0 0 12 12" width={props.size ?? 18} height={props.size ?? 18} role={props.label ? "img" : undefined} aria-label={props.label} aria-hidden={props.label ? undefined : "true"}><path d="M0 3h7v-1h3v1h2v1h-2v1h-3v-1h-7zM0 8h2v-1h3v1h7v1h-7v1h-3v-1h-2z" /></svg>
+);
+
 /** A bin with its lid, of square pixels as the other icons. */
 export const Trash = () => (
   <svg viewBox="0 0 12 12" width="18" height="18" aria-hidden="true">

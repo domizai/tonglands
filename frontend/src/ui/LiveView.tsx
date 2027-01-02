@@ -17,6 +17,7 @@ import { ready, stillThinking, waitingFor } from "./person";
 import { holding, keys } from "./keys";
 import { Connect, settled } from "./Connect";
 import { INSIDE } from "../net/inside";
+import { Sliders } from "./Icons";
 import { Tip } from "./Tip";
 import { type Action, actionOf, hint, way } from "./shortcuts";
 import { Menu } from "./Menu";
@@ -484,7 +485,7 @@ export function LiveView(props: { mock?: Mock }) {
             </span>
             <span class="spot">
               <button type="button" class={tip() ? "calls" : ""} aria-pressed={world() ? "true" : "false"} onClick={turnWorld} title={hint("Save, load or begin another world", "world")}>World</button>
-              <Show when={tip()}><Tip title="World" text="Create new worlds here." open={() => untip(true)} close={() => untip(false)} /></Show>
+              <Show when={tip()}><Tip title="World" text="Create new worlds here." press="World" open={() => untip(true)} close={() => untip(false)} /></Show>
             </span>
             <button type="button" aria-pressed={chat() && !beside() && !world() ? "true" : "false"} onClick={toggleChat} title={hint(unread() ? `Open the chat, ${unread()} new` : "What they say, on or off", "chat")}>Chat<Show when={unread()}><i class="unread" /></Show></button>
             <button type="button" aria-pressed={beside() === "chronicle" && !world() ? "true" : "false"} onClick={toggleChronicle} title={hint("Have the model report what has happened", "chronicle")}>Chronicle</button>
@@ -498,10 +499,10 @@ export function LiveView(props: { mock?: Mock }) {
               </svg>
             </button>
             <button type="button" aria-pressed={help() ? "true" : "false"} class="icon ask" aria-label="Guide" onClick={() => toggleHelp()} title={hint("What there is to know about this world", "guide")}>?</button>
-            <button type="button" aria-expanded={settings() ? "true" : "false"} aria-pressed={settings() ? "true" : "false"} class="icon opens-settings" aria-label="Settings" onClick={toggleSettings} title="Settings">
-              <svg viewBox="0 0 12 12" width="18" height="18" aria-hidden="true"><path d="M0 3h7v-1h3v1h2v1h-2v1h-3v-1h-7zM0 8h2v-1h3v1h7v1h-7v1h-3v-1h-2z" /></svg>
+            <button type="button" aria-expanded={settings() ? "true" : "false"} aria-pressed={settings() ? "true" : "false"} class={["icon opens-settings", { calls: points() }]} aria-label="Settings" onClick={toggleSettings} title="Settings">
+              <Sliders />
             </button>
-            <Show when={points()}><Tip title="Connect" text="So that the Tonglings can think." aside open={toggleSettings} /></Show>
+            <Show when={points()}><Tip title="Connect" text="So that the Tonglings can think." press={<Sliders size={14} label="Settings" />} aside open={toggleSettings} /></Show>
             <Show when={settings()}><Settings all={choices()} panels={panels()} close={() => setSettings((sets = false))} /></Show>
           </div>
         )}

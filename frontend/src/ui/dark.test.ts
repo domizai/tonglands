@@ -19,7 +19,7 @@ test("every colour of the day has one for the night, and none is written where i
   const day = of("\n:root {");
   expect(day.length).toBeGreaterThan(20);
   expect(of("\n:root.dark {")).toEqual(day);
-  for (const name of [...css.matchAll(/var\(--([a-z-]+)/g)].map((m) => m[1])) expect(["at", "level", "fill", "edge", "turn", ...day]).toContain(name);
+  for (const name of [...css.matchAll(/var\(--([a-z-]+)/g)].map((m) => m[1])) expect(["at", "aside", "level", "fill", "edge", "turn", ...day]).toContain(name);
   // But for the knob of a switch, which is white by night as well.
   expect(css.slice(css.indexOf("* { box-sizing")).match(/#(fff|fffcf5|5f7367)\b(?!; transition: transform)/g)).toBeNull();
 });
