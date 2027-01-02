@@ -459,7 +459,7 @@ def of_world(rt, w, name="Haiku 5.5"):
     return next(m for m in rt.report(w) if m["name"] == name)["world"]
 
 
-def test_a_world_keeps_what_it_has_cost_and_tonglands_what_was_paid_since_it_was_started(key, tmp_path):
+def test_a_world_keeps_what_it_has_cost_and_each_has_the_limit_to_itself(key, tmp_path):
     w, e = world()
     rt, a, _ = thinking(w, e, [reply({"thought": "", "action": "wait"})], times=2)
     mine = of_world(rt, w)
@@ -467,13 +467,16 @@ def test_a_world_keeps_what_it_has_cost_and_tonglands_what_was_paid_since_it_was
     assert w.minds_from == 0 and next(m for m in rt.report(w) if m["name"] == "Qwen")["world"] is None
     saves.write(tmp_path / "a.npz", *saves.snapshot(e, "a"))
     paid = rt.spent
-    # Another world: it begins at nothing, but the limit still knows of what was paid.
+    w.cfg["minds"]["spend_limit"] = paid
+    assert rt._why_not(w, a) == "spent"
+    # Another world begins at nothing, also for the limit.
     e.reset(world()[0])
-    assert of_world(rt, e.world) is None and rt.spent == paid
+    e.world.cfg["minds"]["spend_limit"] = paid
+    assert of_world(rt, e.world) is None and rt.spent == 0 and all(rt._why_not(e.world, b) is None for b in e.world.agents.values())
     # Tonglands is started anew, and the first one loaded.
     back = saves.read(tmp_path / "a.npz", load()).world
     again = AgentRuntime(Engine(back, SYSTEMS))
-    assert again.spent == 0 and of_world(again, back) == mine and back.minds_from == 0
+    assert again.spent == pytest.approx(paid, abs=1e-9) and of_world(again, back) == mine and back.minds_from == 0
 
 
 def test_a_world_from_before_counts_from_where_it_is(key, tmp_path):
@@ -509,4 +512,4 @@ def test_it_is_paid_for_the_world_that_asked_even_if_another_is_open_by_then(key
 
     rt.claude = Slow()
     asyncio.run(rt._ask([{"role": "system", "content": ""}], {**w.cfg["agents"], "model": "Haiku 5.5", "schema": {}}))
-    assert w.minds["Haiku 5.5"]["usd"] == 0.5 and not other.minds and rt.spent == 0.5
+    assert w.minds["Haiku 5.5"]["usd"] == 0.5 and not other.minds and rt.spent == 0 and rt.spent_in(w) == 0.5

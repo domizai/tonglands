@@ -205,7 +205,6 @@ class AgentRuntime:
         self.engine = engine
         self.llm = llm or self._ask
         self.claude, self.openai = models.ClaudeFromBrowser() if IN_BROWSER else models.Claude(), models.OpenAI()
-        self.before = 0.0  # dollars that count as spent already: in a browser, before the page was loaded
         self.lines: dict[str, Line] = {}  # by the name of the model, "" for the first local one
         self.wire = Wire()  # to the local models
         self.served: dict[str, str] = {}  # what the server of a local model says it runs, by the same names as the lines
@@ -275,7 +274,7 @@ class AgentRuntime:
         """The status as it is right now. A page gets it at once after it has changed something, and while the world is paused nothing
         newer would follow."""
         world = self.engine.world
-        self.status["models"], self.status["usd"] = self.report(world), round(self.spent, 4)
+        self.status["models"], self.status["usd"] = self.report(world), round(self.spent_in(world), 4)
         self.status["dealt"] = {k: self.dealt[k] for k in ("said", "tick")} if self.dealt and self.dealt["of"] is world else None
         self.status["limit"], self.status["world_from"] = world.cfg.get("minds", {}).get("spend_limit"), world.minds_from
         self.status["thinking"] = sum(1 for a in world.agents.values() if a.thinking)
@@ -318,7 +317,7 @@ class AgentRuntime:
 
     def is_out(self, world, model: dict) -> bool:
         """Whether a model can't think for anybody for longer than a moment."""
-        return self.line(model["name"]).out or (models.paid(model) and self.spent >= world.cfg["minds"]["spend_limit"])
+        return self.line(model["name"]).out or (models.paid(model) and self.spent_in(world) >= world.cfg["minds"]["spend_limit"])
 
     def _replace(self, world) -> None:
         """Another model stands in for each that is out, and those that are back get their Tonglings back."""
@@ -387,8 +386,12 @@ class AgentRuntime:
 
     @property
     def spent(self) -> float:
-        """Dollars since the start, in all worlds."""
-        return self.before + sum(line.usd for line in self.lines.values())
+        """Dollars that count towards the limit in the world that is open."""
+        return self.spent_in(self.engine.world)
+
+    def spent_in(self, world) -> float:
+        """Each world has the whole limit to itself, and what it has cost is saved with it."""
+        return models.cost_of(world)
 
     def _why_not(self, world, agent) -> str | None:
         """Why it can't think right now; None if it can. The others don't wait for it then."""
@@ -398,27 +401,42 @@ class AgentRuntime:
         if models.paid(model):
             if not models.ready(model):
                 return "no key"
-            if self.spent >= world.cfg["minds"]["spend_limit"]:
+            if self.spent_in(world) >= world.cfg["minds"]["spend_limit"]:
                 return "spent"
         line = self.line(agent.model)
         return line.state if time.monotonic() < line.until else None
 
     def speechless(self, world) -> dict | None:
-        """Why nobody in this world can think any more, until somebody does something about it; None if anyone can, or if that passes by itself,
-        as when a server is busy. It is no news in a world in which nobody ever has."""
-        whys = []
+        """Why nobody in this world can think right now; None if anyone can. "waits": that passes by itself, as when a provider can't be reached.
+        Any other reason stays until somebody does something about it. It is no news in a world in which nobody ever could."""
+        stays, passes, gone = [], [], False
         for a in world.agents.values():
-            if a.alive and not a.human:
-                if (why := self._why_not(world, a)) in FOR_GOOD:
-                    whys.append((why, a.model))
-                elif not self.line(a.model).out:
-                    return None  # a model that is out, such as a local one that doesn't run, is no help to the others
-        if not whys or any(not self.is_out(world, m) and self.line(m["name"]).state != "refused" for m in models.to_give(world.cfg)):
-            return None  # nobody is left, all of them only wait for a server to come back, or another model is about to stand in
-        why, name = min(whys, key=lambda w: FOR_GOOD.index(w[0]))
-        if why not in ("spent", "refused") and not any(m.get("calls") for m in world.minds.values()):
-            return None
-        return {"why": why, **({"said": self.line(name).said} if why == "refused" and self.line(name).said else {})}
+            if not a.alive or a.human:
+                continue
+            why, line, model = self._why_not(world, a), self.line(a.model), models.of(world.cfg, a.model)
+            if why in FOR_GOOD:
+                stays.append((why, a.model))
+            elif line.out and model is not None and not models.paid(model):
+                gone = True  # a local one that doesn't run: no help to the others, but it may be started again
+            elif why != "error" and (why is not None or line.out):  # an answer that makes no sense is one: waiting for a better one could take for ever
+                passes.append(a.model)
+            else:
+                return None
+        thought = any(m.get("calls") for m in world.minds.values())
+        if stays and not passes:
+            if any(not self.is_out(world, m) and self.line(m["name"]).state != "refused" for m in models.to_give(world.cfg)):
+                return None  # another model is about to stand in
+            why, name = min(stays, key=lambda w: FOR_GOOD.index(w[0]))
+            if why not in ("spent", "refused") and not thought:
+                return None
+            return {"why": why, **({"said": self.line(name).said} if why == "refused" and self.line(name).said else {})}
+        if passes:
+            return {"why": "waits", **({"said": said} if (said := self.line(passes[0]).said) and models.paid(models.of(world.cfg, passes[0])) else {})}
+        return {"why": "waits"} if gone and thought else None
+
+    def thinks(self) -> bool:
+        """Whether any model has answered when it was asked last."""
+        return any(line.state == "online" for line in self.lines.values())
 
     def try_again(self) -> None:
         """Somebody wants it to go on: whoever has refused is asked once more."""
@@ -435,7 +453,7 @@ class AgentRuntime:
         out = []
         for name in names:
             model, line = models.of(world.cfg, name), self.line(name)
-            state = "isn't listed" if model is None else ("no key" if model["provider"] in models.KEYS else "no provider") if not models.ready(model) else "spent" if models.paid(model) and self.spent >= world.cfg["minds"]["spend_limit"] else line.state
+            state = "isn't listed" if model is None else ("no key" if model["provider"] in models.KEYS else "no provider") if not models.ready(model) else "spent" if models.paid(model) and self.spent_in(world) >= world.cfg["minds"]["spend_limit"] else line.state
             out.append({
                 "name": name, "state": state, "said": line.said, "living": sum((a.model or local) == name for a in living), "calls": line.calls, "judged": line.judged, "reports": line.reports, "read": line.read, "written": line.written, "most": line.most, "holds": line.holds,
                 "world": {**mine, "usd": round(mine["usd"], 4)} if (mine := world.minds.get(name)) else None,

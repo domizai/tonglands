@@ -260,9 +260,9 @@ export interface Happening {
 }
 
 /** Everybody is dead: how many there have been, and who was the last. */
-/** `said`: what the provider said, if it has refused. */
+/** `said`: what the provider said. "waits": it passes by itself, and the world waits for it. */
 export interface Stuck {
-  why: "spent" | "refused" | "no key" | "no provider" | "isn't listed";
+  why: "waits" | "spent" | "refused" | "no key" | "no provider" | "isn't listed";
   said?: string;
 }
 
@@ -281,7 +281,7 @@ export interface Status {
   running: boolean;
   /** Null as long as anybody lives, or where nobody ever has. */
   ended?: Ended | null;
-  /** The world has stopped by itself, as nobody can think any more. Not from older versions. */
+  /** The world stands still by itself, as nobody can think. Not from older versions. */
   stuck?: Stuck | null;
   waiting_for_minds: boolean;
   speed: number;
@@ -323,7 +323,7 @@ export interface Status {
   /** On what share of all cells, in percent, there is some of it; of wood, food and metal also how much: pieces, meals, pieces.
    *  Not from older versions. */
   stocks?: { water: number; wood: [share: number, amount: number]; food: [share: number, amount: number]; metal: [share: number, amount: number]; grass: number; soil: number; sand: number; clay: number; stone: number };
-  minds?: { model: string; thinking: number; calls: number; tokens: number; errors: number; last_error: string; avg_seconds: number; /** Of how many of the last thoughts. */ avg_of?: number; /** Dollars since Tonglands was started. */ usd?: number; /** How many it may be. */ limit?: number; /** The tick from which on this world counts what it costs. */ world_from?: number; /** Whether one can give Tonglings other models. */ switch?: boolean; /** What was said when they were dealt anew, and when. */ dealt?: { said: string; tick: number } | null; models?: Mind[] } | null;
+  minds?: { model: string; thinking: number; calls: number; tokens: number; errors: number; last_error: string; avg_seconds: number; /** Of how many of the last thoughts. */ avg_of?: number; /** Dollars this world has cost; older versions count all since Tonglands was started. */ usd?: number; /** How many it may be. */ limit?: number; /** The tick from which on this world counts what it costs. */ world_from?: number; /** Whether one can give Tonglings other models. */ switch?: boolean; /** What was said when they were dealt anew, and when. */ dealt?: { said: string; tick: number } | null; models?: Mind[] } | null;
 }
 
 /** One of the models that think, and how it goes with it. */

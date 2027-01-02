@@ -55,14 +55,14 @@ test("one that is refused leaves the one before in its place", () => {
   expect(it.start.keys).toEqual({ openai: KEY });
 });
 
-test("after a reload the world begins with the keys, what they have spent and their limit", () => {
+test("after a reload the world begins with the keys and the limit", () => {
   const a = ring();
-  a.it.spent(0.5);
+  a.it.limit(0.5);
   expect(texts(a.tab)).toBe(""); // nothing to count for
   a.it.enter("anthropic", KEY), a.it.answered("anthropic", "works", "");
-  a.it.spent(0.25), a.it.limit(2);
+  a.it.limit(2);
   const b = ring(a.tab, a.device);
-  expect(b.it.start).toEqual({ keys: { anthropic: KEY }, spent: 0.25, limit: 2 });
+  expect(b.it.start).toEqual({ keys: { anthropic: KEY }, limit: 2 });
   expect(b.it.connections).toMatchObject({ anthropic: { state: "unsure", ends: "1234" }, remember: false });
   a.it.setRemember(true);
   expect(ring(store(), a.device).it.connections.remember).toBe(true); // in another tab
@@ -72,7 +72,7 @@ test("whatever stands in the storage, or if there is none, one can begin", () =>
   for (const text of ["", "nonsense", "null", "[]", '{"keys":5}', '{"keys":{"other":"x","openai":7}}']) {
     const tab = store();
     tab.setItem("connection", text);
-    expect(ring(tab).it.start, text).toEqual({ keys: {}, spent: 0 });
+    expect(ring(tab).it.start, text).toEqual({ keys: {} });
   }
   const it = new Keyring({});
   it.enter("openai", KEY), it.answered("openai", "works", "");

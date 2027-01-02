@@ -50,7 +50,6 @@ export class InsideWorld implements Source {
     let last: Info | undefined;
     const mine: Partial<Listener> = {
       tick: (beings, status, header) => {
-        this.keys.spent(status.minds?.usd ?? 0);
         to.tick(beings, status, header);
         // As if one had loaded it oneself; unless it couldn't be read, and this is a new one.
         if (last?.tick === status.tick) to.saveState({ loaded: last.name, tick: last.tick });

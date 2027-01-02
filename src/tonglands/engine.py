@@ -8,6 +8,8 @@ from collections import deque
 from .stocks import stocks
 from .systems.seasons import closed, phase, season, snow_share, snow_until, year_day, year_days
 
+SHORT = 5.0  # seconds the world may stand still for want of thoughts before one is told
+
 
 class Engine:
     def __init__(self, world, systems):
@@ -41,6 +43,7 @@ class Engine:
         self._peopled = None  # (world, whether anybody was alive when that was last looked at)
         self.stuck = None  # why the world has stopped by itself: nobody can think any more (AgentRuntime.speechless)
         self.without = False  # it is to go on all the same
+        self.silent = None  # since when nobody can think, if that passes by itself: so long the world waits
 
     def reset(self, world) -> None:
         """Swap in a freshly generated world. Event ids keep counting up."""
@@ -55,7 +58,7 @@ class Engine:
         self.cases.clear()
         self.words.clear()
         self.early = None
-        self.stuck, self.without = None, False
+        self.stuck, self.without, self.silent = None, False, None
 
     def emit(self, kind: str, **data) -> None:
         by = self.world.agents.get(data.get("agent"))
@@ -126,8 +129,7 @@ class Engine:
             "chronicle": self.chronicler.status() if self.chronicler else None,
             "running": self.running,
             "ended": self.ended(),
-            # Only as long as it is so: once the limit is raised, all it takes is to press Play.
-            "stuck": self.stuck if self.stuck and not self.running and self.runtime.speechless(self.world) else None,
+            "stuck": self.told_stuck(),
             "speed": self.speed,
             "day_ticks": self.world.cfg["time"]["day_ticks"],
             "clock_shift": self.world.clock_shift,
@@ -194,6 +196,7 @@ class Engine:
                 continue
             self.waiting = False
             if self.look_for_minds():
+                await asyncio.sleep(0.05)
                 continue
             now = time.perf_counter()
             interval = self.interval()
@@ -228,17 +231,35 @@ class Engine:
         self._peopled = (self.world, alive)
 
     def look_for_minds(self) -> bool:
-        """Whether the world has to stop, as nobody can think any more: they would starve beside full bushes, and nobody would notice why."""
+        """Whether the world has to stand still, as nobody can think: they would starve beside full bushes, and nobody would notice why. It waits
+        if that passes by itself, and stops if somebody has to do something about it."""
         why = self.runtime.speechless(self.world) if self.runtime is not None else None
         if why is None:
-            self.stuck, self.without = None, False
-        elif not self.without:
-            self.running, self.stuck = False, why
-        return self.stuck is not None
+            self.stuck = self.silent = None
+            if self.runtime is not None and self.runtime.thinks():
+                self.without = False
+            return False
+        if self.without:
+            return False
+        self.stuck = why
+        if why["why"] == "waits":
+            self.waiting, self.silent = True, self.silent or time.perf_counter()
+        else:
+            self.running, self.silent = False, None
+        return True
+
+    def told_stuck(self) -> dict | None:
+        """What whoever watches is told of it. Only as long as it is so: once a limit is raised, all it takes is to press Play. A short wait is not
+        worth a word."""
+        if not self.stuck:
+            return None
+        if self.stuck["why"] == "waits":
+            return self.stuck if self.running and self.silent and time.perf_counter() - self.silent >= SHORT else None
+        return self.stuck if not self.running and self.runtime.speechless(self.world) else None
 
     def play(self, without: bool = False) -> None:
         """`without`: also if nobody can think."""
-        self.running, self.stuck, self.without = True, None, without
+        self.running, self.stuck, self.without, self.silent = True, None, without, None
         if self.runtime is not None:
             self.runtime.try_again()
 

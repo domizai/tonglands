@@ -185,26 +185,25 @@ def test_a_wrong_key_isnt_taken(config, no_keys, key, says):
         assert (await until(lambda: last("connected")))["state"] == "refused" and bool(asked) == bool(says)
         assert "OPENAI_API_KEY" not in os.environ and {a.model for a in it.host.engine.world.agents.values()} == {""}
         it.ask(json.dumps({"type": "connect", "provider": "PATH", "key": GOOD}))  # nothing else can be set that way
-        it.ask(json.dumps({"type": "count_anew"}))
         await asyncio.sleep(0.05)
         assert GOOD not in os.environ.values()
 
     play(talk, config, local=False)
 
 
-def test_kept_keys_are_there_from_the_beginning_with_what_they_have_spent(config, no_keys):
+def test_kept_keys_are_there_from_the_beginning_with_their_limit(config, no_keys):
     async def talk(it, last, frames, until):
         world, runtime = it.host.engine.world, it.host.engine.runtime
         assert {a.model for a in world.agents.values()} == {"Haiku 5.5", "GPT-6 Luna"}
-        assert runtime.spent == 0.4 and world.cfg["minds"]["spend_limit"] == 0.5
+        assert runtime.spent == 0 and world.cfg["minds"]["spend_limit"] == 0.5
         assert not any(runtime._why_not(world, a) for a in world.agents.values())
-        runtime.line("Haiku 5.5").usd = 0.2
+        world.minds["Haiku 5.5"] = {"calls": 9, "usd": 0.5}
         assert {runtime._why_not(world, a) for a in world.agents.values()} == {"spent"}
-        it.ask(json.dumps({"type": "count_anew"}))
-        await until(lambda: runtime.spent == pytest.approx(0))
-        assert not any(runtime._why_not(world, a) for a in world.agents.values())
+        it.ask(json.dumps({"type": "set_param", "section": "minds", "key": "spend_limit", "value": 60}))  # all it takes is to raise it
+        await until(lambda: world.cfg["minds"]["spend_limit"] == 60)
+        assert runtime.spent == 0.5 and not any(runtime._why_not(world, a) for a in world.agents.values())
 
-    play(talk, config, local=False, keys={"anthropic": GOOD, "openai": GOOD, "other": GOOD}, spent=0.4, limit=0.5)
+    play(talk, config, local=False, keys={"anthropic": GOOD, "openai": GOOD, "other": GOOD}, limit=0.5)
 
 
 def test_without_a_key_a_local_model_is_looked_for_again(config, no_keys):

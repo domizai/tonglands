@@ -21,14 +21,13 @@ export type Connections = Record<Provider, Connection> & { remember: boolean; ke
 /** What is kept, all in one place. */
 interface Kept {
   keys: Partial<Record<Provider, string>>;
-  /** Dollars that have been spent with them, and how many may be. */
-  spent: number;
+  /** Dollars that each world may cost. */
   limit?: number;
 }
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 const NAME = "connection";
-const nothing = (): Kept => ({ keys: {}, spent: 0 });
+const nothing = (): Kept => ({ keys: {} });
 const stores = (): { tab?: Store; device?: Store } => {
   try {
     return { tab: sessionStorage, device: localStorage };
@@ -91,11 +90,6 @@ export class Keyring {
     this.changed(this.connections);
   }
 
-  spent(usd: number): void {
-    if (usd === this.kept.spent || !Object.keys(this.kept.keys).length) return;
-    this.kept.spent = usd;
-    this.write();
-  }
   limit(usd: number): void {
     this.kept.limit = usd;
     this.write();
@@ -127,9 +121,9 @@ export class Keyring {
 
 function read(store?: Store): Kept | null {
   try {
-    const { keys, spent, limit } = JSON.parse(store?.getItem(NAME) ?? "null") as Kept;
+    const { keys, limit } = JSON.parse(store?.getItem(NAME) ?? "null") as Kept;
     const good = Object.fromEntries(PROVIDERS.filter((p) => typeof keys[p] === "string" && keys[p]).map((p) => [p, keys[p]]));
-    return Object.keys(good).length ? { keys: good, spent: Number(spent) || 0, ...(typeof limit === "number" ? { limit } : {}) } : null;
+    return Object.keys(good).length ? { keys: good, ...(typeof limit === "number" ? { limit } : {}) } : null;
   } catch {
     return null;
   }

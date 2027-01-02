@@ -211,8 +211,9 @@ async def show(host: Host, page: Page) -> None:
             state["thinks"] = thinks
             await page.send_str(json.dumps({"type": "thinks", "left": thinks}))
         # Also when it starts or stops waiting for minds: the tick stands still then.
-        if state["dirty"] or state["tick"] != engine.world.tick or state.get("waiting") != engine.waiting or engine.next_event_id - 1 > state["event_id"] or engine.next_word_id - 1 > state["word_id"]:
-            state["dirty"], state["tick"], state["waiting"] = False, engine.world.tick, engine.waiting
+        halt = (engine.running, engine.told_stuck())  # it may have stopped by itself since the last frame
+        if state["dirty"] or state.get("halt") != halt or state["tick"] != engine.world.tick or state.get("waiting") != engine.waiting or engine.next_event_id - 1 > state["event_id"] or engine.next_word_id - 1 > state["word_id"]:
+            state["dirty"], state["halt"], state["tick"], state["waiting"] = False, halt, engine.world.tick, engine.waiting
             events = engine.events_after(state["event_id"])[-50:]
             if events:
                 state["event_id"] = events[-1]["id"]
@@ -337,9 +338,6 @@ async def handle(host: Host, page: Page, data: dict) -> None:
         task = asyncio.create_task(connect(host, page, str(data.get("provider")), str(data.get("key") or "")))
         host.telling.add(task)
         task.add_done_callback(host.telling.discard)
-    elif kind == "count_anew":  # what has been spent so far no longer counts towards the limit
-        engine.runtime.before -= engine.runtime.spent
-        mark_dirty(host)
     elif kind == "deal_models":
         await engine.runtime.knock(world)  # a server may have been started, or stopped, since
         if world is engine.world:

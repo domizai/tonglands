@@ -42,9 +42,9 @@ test("what is said of the monsters one lets in", () => {
 
 test("what isn't clear from its name is explained below the slider", () => {
   const limit = { section: "minds", key: "spend_limit", value: 5 };
-  expect(noteOf(limit, 0.2141)).toBe("$0.214 spent so far. At the limit, Tonglings with a paid model stop thinking until you raise it.");
+  expect(noteOf(limit, 0.2141)).toBe("$0.214 spent in this world so far. At the limit, Tonglings with a paid model stop thinking until you raise it.");
   expect(noteOf({ ...limit, value: 0.2 }, 0.2141)).toMatch(/^Reached: \$0\.214 spent/);
-  expect(noteOf(limit, null)).toMatch(/^Counts from the start/);
+  expect(noteOf(limit, null)).toMatch(/^Counts for each world/);
   expect(noteOf({ section: "minds", key: "reasoning:Qwen", value: 0 }, 0)).toMatch(/0 = not at all/);
   expect(noteOf({ section: "minds", key: "at_stake:Qwen", value: 500 }, 0)).toMatch(/attacked, starving or freezing/);
   expect(noteOf({ section: "plants", key: "sprout", value: 0 }, 0)).toBeNull();

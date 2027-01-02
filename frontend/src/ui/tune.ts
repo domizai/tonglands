@@ -85,15 +85,15 @@ export function ofMonsters(here: number, last: { wanted: number; came: number } 
   return here ? `${here} ${here === 1 ? "is" : "are"} here now.` : "They come in over the edge at once, cross the land and leave again.";
 }
 
-/** What a slider does, below it, where its name doesn't say enough. `spent`: dollars since Tonglands was started; null if it doesn't tell. */
+/** What a slider does, below it, where its name doesn't say enough. `spent`: dollars this world has cost; null if it doesn't tell. */
 export function noteOf(p: Pick<Param, "section" | "key" | "value">, spent: number | null): string | null {
   if (p.section !== "minds") return null;
   if (p.key.startsWith("reasoning:")) return "How much it may think something over before it decides. 0 = not at all. More takes longer and costs the Tongling more energy.";
   if (p.key.startsWith("at_stake:")) return "The same when something is at stake for the Tongling: it is attacked, starving or freezing, a Snarl, the monster or a wildfire is close, something is taken from it, or somebody offers a trade, wants a child or calls for help.";
   if (p.key !== "spend_limit") return null;
   const what = "Tonglings with a paid model stop thinking";
-  if (spent !== null && spent >= p.value) return `Reached: ${dollars(spent)} spent so far. ${what} until you raise it.`;
-  return `${spent === null ? "Counts from the start" : `${dollars(spent)} spent so far`}. At the limit, ${what} until you raise it.`;
+  if (spent !== null && spent >= p.value) return `Reached: ${dollars(spent)} spent in this world so far. ${what} until you raise it.`;
+  return `${spent === null ? "Counts for each world" : `${dollars(spent)} spent in this world so far`}. At the limit, ${what} until you raise it.`;
 }
 
 export function found({ sections, params }: Params, search: string): { section: string; label: string; params: Param[] }[] {

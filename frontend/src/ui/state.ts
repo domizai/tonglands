@@ -164,8 +164,7 @@ export function statusOf(s: Status, beings: Being[], about: About): Values[] {
       ["Thinking", m.thinking ? `${n(m.thinking)} now` : "Nobody"],
       ["One thought", m.avg_seconds ? `${lasting(m.avg_seconds)} ${avg(m.avg_of)}` : undefined],
     ] : []],
-    [`Thoughts in this world${m?.world_from ? `, counted from day ${n(dayOf(m.world_from, about.dayTicks))}` : ""}`, m ? spent((m.models ?? []).map((o) => ({ ...o.world, name: o.name, living: o.living, paid: o.usd !== undefined, unknown: o.world === undefined }))) : []],
-    ["Thoughts since the start", m ? spent((m.models ?? []).map((o) => ({ ...o, living: 0, paid: o.usd !== undefined })), m.limit) : []],
+    [`Thoughts in this world${m?.world_from ? `, counted from day ${n(dayOf(m.world_from, about.dayTicks))}` : ""}`, m ? spent((m.models ?? []).map((o) => ({ ...o.world, name: o.name, living: o.living, paid: o.usd !== undefined, unknown: o.world === undefined })), m.limit) : []],
     ["Water", c ? [["On the land", layers(c.surface)], ["In the soil", layers(c.soil)], ["In the air", layers(c.vapour)], ["In clouds", layers(c.cloud)], ["Together", layers(c.surface + c.soil + c.vapour + c.cloud)]] : []],
     ["World", [["Landscape", about.landscape ? capital(about.landscape) : undefined], ["Seed", String(about.seed)], ["Size", `${about.size[0]} × ${about.size[1]} cells`]]],
   ];

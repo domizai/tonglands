@@ -300,7 +300,7 @@ def test_when_the_spending_limit_is_reached_the_local_model_stands_in_until_it_i
     async def play():
         s = stage(LOCAL, LUNA)
         s.w.cfg["minds"]["spend_limit"] = 1.0
-        s.rt.line("Luna").usd = 1.5
+        s.w.minds["Luna"] = {"calls": 9, "usd": 1.5}
         assert await s.go() == {"Local": 4} and set(s.asked) == {"Local"}
         s.w.cfg["minds"]["spend_limit"] = 5.0
         assert await s.go() == HALF

@@ -65,9 +65,9 @@ def settings(path: str | None = None, local: bool = True, limit: float | None = 
     return cfg
 
 
-async def begin(text, data, kept: bytes | None = None, path: str | None = None, local: bool = True, keys: dict | None = None, spent: float = 0.0, limit: float | None = None) -> Running:
+async def begin(text, data, kept: bytes | None = None, path: str | None = None, local: bool = True, keys: dict | None = None, limit: float | None = None) -> Running:
     """Starts the world, from the file `kept` if there is one that can be read. `local`: whether a model on this computer may be looked
-    for. `keys`: those the page has kept, by provider, with what they have `spent` and their `limit`."""
+    for. `keys`: those the page has kept, by provider, and `limit`, how many dollars each world may cost."""
     for provider, key in (keys or {}).items():
         if provider in PROVIDERS and usable(key):
             take(provider, key)
@@ -87,7 +87,6 @@ async def begin(text, data, kept: bytes | None = None, path: str | None = None, 
     host = Host(Engine(world, SYSTEMS), cfg, loaded, path)  # the page has handed in its last world already, if there is one
     host.engine.breath, host.deals = BREATH, models.deal_connected
     await host.start()
-    host.engine.runtime.before = spent
     host.engine.runtime.deal(host.engine.world, models.deal_connected)
     page = Inside(text, data)
     await welcome(host, page)

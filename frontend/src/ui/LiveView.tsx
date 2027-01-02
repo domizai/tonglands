@@ -420,7 +420,7 @@ export function LiveView(props: { mock?: Mock }) {
             all={all()}
             minds={news().status?.minds}
             locked={import.meta.env.PROD}
-            does={{ connect: (p, key) => live.connect(p, key), remember: (on) => (live.pressed(on), live.remember(on)), limit: (usd) => live.tune("minds", "spend_limit", usd), anew: () => live.countAnew() }}
+            does={{ connect: (p, key) => live.connect(p, key), remember: (on) => (live.pressed(on), live.remember(on)), limit: (usd) => live.tune("minds", "spend_limit", usd) }}
             status={showState}
             close={toggleConnect}
           />
@@ -491,7 +491,7 @@ export function LiveView(props: { mock?: Mock }) {
               <small title={thinks().length ? stillThinking(thinks()) : undefined}>
                 {thinks().length
                   ? ready(thinks().length, news().living)
-                  : `${news().living} ${news().living === 1 ? "Tongling" : "Tonglings"}${running() ? (status().waiting_for_minds ? ", thinking" : "") : ", paused"}`}
+                  : `${news().living} ${news().living === 1 ? "Tongling" : "Tonglings"}${running() ? (status().stuck ? ", waiting" : status().waiting_for_minds ? ", thinking" : "") : ", paused"}`}
               </small>
             </span>
             <span class="spot">

@@ -47,7 +47,7 @@ export const promises = (locked: boolean, beside = false): [what: string, how: s
   ["No browser is perfectly safe.", "Whoever uses this one after you, or an extension that can read pages, could get at the key. OpenAI advises against keys in browsers altogether. So make a key for Tonglands alone, set a low limit for it at the provider, and delete it there when you no longer need it."],
 ];
 
-export function Connect(props: { all: Connections; minds: Status["minds"]; locked: boolean; does: { connect(p: Provider, key: string): void; remember(on: boolean): void; limit(usd: number): void; anew(): void }; status: () => void; close: () => void }) {
+export function Connect(props: { all: Connections; minds: Status["minds"]; locked: boolean; does: { connect(p: Provider, key: string): void; remember(on: boolean): void; limit(usd: number): void }; status: () => void; close: () => void }) {
   return (
     <section class="panel connect" aria-label="Connect">
       <header>
@@ -63,7 +63,7 @@ export function Connect(props: { all: Connections; minds: Status["minds"]; locke
           <span>Remember on this device<small>{props.all.remember ? (props.all.kept === false ? "On, but there is nothing to keep yet: enter a key" : "Kept in this browser until you delete them") : props.all.beside ? "Off: forgotten when you stop Tonglands and close this tab" : "Off: forgotten when you close this tab"}</small></span>
           <button type="button" class="switch" role="switch" aria-checked={props.all.remember ? "true" : "false"} aria-label="Remember on this device" onClick={() => props.does.remember(!props.all.remember)}><i /></button>
         </label>
-        <Show when={connected(props.all)}><Spending minds={props.minds} limit={props.does.limit} anew={props.does.anew} /></Show>
+        <Show when={connected(props.all)}><Spending minds={props.minds} limit={props.does.limit} /></Show>
         <h3>What happens with your key</h3>
         <ul class="promises"><For each={promises(props.locked, props.all.beside)}>{([what, how]) => <li><b>{what}</b> {how}</li>}</For></ul>
       </div>
@@ -107,24 +107,24 @@ function One(props: { provider: Provider; now: Connection; /** There is no other
   );
 }
 
-function Spending(props: { minds: Status["minds"]; limit: (usd: number) => void; anew: () => void }) {
+/** Dollars the limit can be raised to, as in tuning.py. */
+const MOST = 500;
+
+function Spending(props: { minds: Status["minds"]; limit: (usd: number) => void }) {
   const spent = () => props.minds?.usd ?? 0;
   const limit = () => props.minds?.limit ?? 0;
   const { text, setText } = draft(() => String(limit()));
   const enter = (typed: string) => {
     const v = readNumber(typed);
     if (v === null || v < 0) return setText(String(limit()));
-    const usd = Math.min(50, v);
+    const usd = Math.min(MOST, v);
     setText(String(usd));
     props.limit(usd);
   };
   return (
     <div class="spending">
-      <h3>Spending</h3>
-      <div class="key">
-        <span>{dollars(spent())} spent so far</span>
-        <button type="button" disabled={!spent()} title="What has been spent so far no longer counts towards the limit" onClick={() => props.anew()}>Count anew</button>
-      </div>
+      <h3>Spending in this world</h3>
+      <p>{dollars(spent())} spent so far</p>
       <label>
         <span>Stop thinking at ($)</span>
         <input type="text" inputmode="decimal" value={text()} onInput={(e) => setText(e.currentTarget.value)} onChange={(e) => enter(e.currentTarget.value)} />

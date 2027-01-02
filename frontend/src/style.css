@@ -383,6 +383,7 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .connect .remember small { display: block; }
 .connect .done { color: var(--soft); }
 .connect .note { color: var(--wrong); }
+.connect .spending p:not(.note) { margin: 0; font-size: 13px; }
 .connect .spending label { margin-top: 8px; }
 .connect .spending input { width: 70px; text-align: right; }
 .connect .promises li { line-height: 1.45; }

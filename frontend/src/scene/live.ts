@@ -749,9 +749,6 @@ export class Live implements Listener {
   remember(on: boolean): void {
     this.link.send({ type: "remember", on });
   }
-  countAnew(): void {
-    this.link.send({ type: "count_anew" });
-  }
   /** Lets monsters in, whatever day it is. */
   summon(many: number): void {
     this.say({ summoned: null });

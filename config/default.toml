@@ -654,7 +654,7 @@ lonely_after = 18            # hours without company after which somebody of ave
 # Without its key a model is never drawn. "uv run tonglands-models" tries the paid ones with one thought each.
 [minds]
 inherit = true               # false: children draw their model by lot, too
-spend_limit = 1.0            # dollars that the paid models may cost since Tonglands was started; then those who have them stop thinking, until it is raised
+spend_limit = 1.0            # dollars that the paid models may cost in each world; then those who have them stop thinking, until it is raised
 stake_near = 6               # so many steps away, Snarls, the monster and wildfires are close enough that something is at stake
 stake_cold = 40              # and so much energy per hour is what the cold costs whoever is freezing
 

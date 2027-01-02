@@ -83,9 +83,9 @@ test("what there is of everything, and on how much of the land", () => {
 });
 
 test("each model tells how many it thinks for and what it costs, and why it can't", () => {
-  const models = [{ name: "Qwen", state: "online", said: "", living: 4, calls: 900 }, { name: "Haiku 5.5", state: "spent", said: "", living: 1, calls: 381, usd: 0.2141 }, { name: "Unused", state: "no key", said: "", living: 0, calls: 0, usd: 0 }];
+  const models = [{ name: "Qwen", state: "online", said: "", living: 4, calls: 900, world: { calls: 900 } }, { name: "Haiku 5.5", state: "spent", said: "", living: 1, calls: 381, usd: 0.2141, world: { calls: 381, usd: 0.2141 } }, { name: "Unused", state: "no key", said: "", living: 0, calls: 0, usd: 0 }];
   const s = { ...full, minds: { ...full.minds!, usd: 0.2141, models } };
-  expect(list(s)["Thoughts since the start"]).toEqual({ Qwen: "900 thoughts", "Haiku 5.5": "381 thoughts\n$0.214", Total: "$0.214" });
+  expect(list(s)["Thoughts in this world"]).toMatchObject({ Qwen: "4 Tonglings\n900 thoughts", "Haiku 5.5": "1 Tongling\n381 thoughts\n$0.214" });
   expect(trouble(s)).toEqual(["1 Tongling with Haiku 5.5 can't think: the spending limit is reached; it can be raised under Settings, Connect."]);
   models[1] = { ...models[1], state: "refused", said: "Anthropic doesn't accept the key" };
   expect(trouble(s)[0]).toBe("1 Tongling with Haiku 5.5 can't think: its provider refuses (Anthropic doesn't accept the key).");
@@ -102,24 +102,24 @@ test("each model tells how many it thinks for and what it costs, and why it can'
   expect([none("no key", false), none("no key"), none("not yet asked", true)]).toEqual([[], [], []]);
 });
 
-test("what this world has cost stands apart from what was paid since Tonglands was started", () => {
+test("only what this world has cost is listed, with the limit it goes by", () => {
   const model = (name: string, over: object) => ({ name, state: "online", said: "", living: 0, calls: 0, ...over });
   const told = (models: ReturnType<typeof model>[], over = {}) => {
     const all = list({ ...full, minds: { ...full.minds!, limit: 5, world_from: 0, models, ...over } });
     return Object.entries(all).filter(([of]) => of.startsWith("Thoughts ")).map(([of, rows]) => [of, rows]);
   };
-  const [here, start] = ["Thoughts in this world", "Thoughts since the start"];
-  // As it was when it confused: a world with Haiku has been loaded, and before it another ran with Luna.
+  const here = "Thoughts in this world";
+  // Another world ran before it, with Luna: that is no business of this one.
   expect(told([model("Haiku 5.5", { living: 9, usd: 0, world: null }), model("GPT-6 Luna", { calls: 24, usd: 0.0082, world: null })])).toEqual([
-    [here, { "Haiku 5.5": "9 Tonglings\nNo thoughts yet\n$0.00", Total: "$0.00" }], [start, { "GPT-6 Luna": "24 thoughts\n$0.0082", Total: "$0.0082 of $5.00" }],
+    [here, { "Haiku 5.5": "9 Tonglings\nNo thoughts yet\n$0.00", Total: "$0.00 of $5.00" }],
   ]);
   // Nobody here has Luna any more, but it has cost something; Qwen is free.
   expect(told([model("Qwen", { living: 1, calls: 1, judged: 2, world: { calls: 40, judged: 2, usd: 0 } }), model("GPT-6 Luna", { usd: 0, world: { calls: 14, reports: 1, usd: 0.5 } })], { world_from: 2400 })).toEqual([
-    [`${here}, counted from day 3`, { Qwen: "1 Tongling\n40 thoughts, 2 verdicts", "GPT-6 Luna": "14 thoughts, 1 report\n$0.500", Total: "$0.500" }], [start, { Qwen: "1 thought, 2 verdicts" }],
+    [`${here}, counted from day 3`, { Qwen: "1 Tongling\n40 thoughts, 2 verdicts", "GPT-6 Luna": "14 thoughts, 1 report\n$0.500", Total: "$0.500 of $5.00" }],
   ]);
   expect(told([model("Qwen", {})])).toEqual([]);
   // What was read and written; and a version that doesn't count for each world isn't told as if nobody had thought.
-  const tokens = (read: number, written: number) => (told([model("Qwen", { calls: 1, read, written, world: null })])[0][1] as Record<string, string>).Qwen.split("\n").slice(1).join(", ");
+  const tokens = (read: number, written: number) => (told([model("Qwen", { world: { calls: 1, read, written } })])[0][1] as Record<string, string>).Qwen.split("\n").slice(1).join(", ");
   expect([tokens(7500, 126), tokens(75_200, 864_200), tokens(999_499, 2_050_100), tokens(999_500, 120_000_000), tokens(0, 0)]).toEqual([
     "7,500 tokens in, 126 tokens out", "75.2k tokens in, 864k tokens out", "999k tokens in, 2.05M tokens out", "1.00M tokens in, 120M tokens out", "",
   ]);

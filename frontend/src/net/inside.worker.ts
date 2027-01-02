@@ -11,9 +11,8 @@ export interface Start {
   kept?: ArrayBuffer;
   /** Whether a model on this computer may be looked for. */
   local: boolean;
-  /** Keys by provider, and dollars: keyring.ts. */
+  /** Keys by provider, and how many dollars each world may cost: keyring.ts. */
   keys: Record<string, string>;
-  spent: number;
   limit?: number;
 }
 /** How far it is, or why it goes no further. Besides that text and frames are sent. */

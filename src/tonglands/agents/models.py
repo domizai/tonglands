@@ -275,9 +275,14 @@ def tally(world, name: str) -> dict:
     return world.minds.setdefault(name or of(world.cfg, "")["name"], {"calls": 0, "judged": 0, "reports": 0, "read": 0, "written": 0, "usd": 0.0})
 
 
+def cost_of(world) -> float:
+    """Dollars that all thoughts, verdicts and reports in this world have cost."""
+    return sum(m.get("usd") or 0.0 for m in world.minds.values())
+
+
 def pay(world, line, name: str, usage: dict, report: bool = False) -> None:
     """Counts what an answer took, whatever becomes of it: tokens read and written, what was reasoned among them, and dollars. It counts twice:
-    since Tonglands was started, which the spending limit goes by, and for the world that asked."""
+    for the model since Tonglands was started, and for the world that asked, which the spending limit goes by."""
     mine = tally(world, name)
     read, written, usd = usage.get("prompt_tokens") or 0, usage.get("completion_tokens") or 0, usage.get("usd") or 0.0
     line.read, line.written, line.usd = line.read + read, line.written + written, line.usd + usd

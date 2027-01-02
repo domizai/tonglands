@@ -59,7 +59,7 @@ TUNABLE = [
     ("agents", "knowledge", "What each knows of the world", 0, len(KNOWLEDGE) - 1, False),
     ("agents", "lesson_ticks", "A lesson takes (hours)", 0, 48, False),
     ("agents", "game_master", "What doesn't work is answered by", 0, len(MODES) - 1, False),
-    ("minds", "spend_limit", "Spending limit for paid models ($)", 0.0, 50.0, False),
+    ("minds", "spend_limit", "Spending limit for paid models ($)", 0.0, 500.0, False),
     ("agents", "energy_per_token", "Energy per token thought", 0.0, 2.0, False),
     ("agents", "deed_cost", "Energy per deed of your own", 0.0, 400.0, False),
     ("agents", "metabolism", "Energy per hour awake", 0.0, 200.0, False),
